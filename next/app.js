@@ -1,7 +1,7 @@
 
 /* ---------- Sound: synthesized for now; swap this one module for sampled piano later ---------- */
 var Sound = (function () {
-  var ctx = null, live = [];
+  var ctx = null, live = [], started = 0;
   function ac() {
     if (!ctx) { var AC = window.AudioContext || window.webkitAudioContext; ctx = new AC(); }
     if (ctx.state === 'suspended') { ctx.resume(); }
@@ -29,6 +29,9 @@ var Sound = (function () {
   }
   return {
     stop: stop,
+    // The audio clock, and when the latest beats() started on it: the Play step's bouncing ball follows these.
+    now: function () { try { return ac().currentTime; } catch (e) { return 0; } },
+    startedAt: function () { return started; },
     // Keys you tap sound at once, with a quick attack, so playing along with a groove feels in time.
     note: function (midi) { try { tone(midi, ac().currentTime, 1.2, 0.25, 0.004); } catch (e) {} },
     chord: function (notes, dur) {
@@ -39,9 +42,14 @@ var Sound = (function () {
       try {
         stop();
         var t0 = ac().currentTime + 0.05;
+        started = t0;
         beats.forEach(function (b, i) {
           var t = t0 + i * beatDur;
-          if (style === 'groove') {
+          if (style === 'groove' && b.hold) {
+            // A held last chord: bass and chord together on the beat, ringing out, so the ending sounds like an ending.
+            tone(b.bass, t, b.hold, 0.28);
+            b.notes.forEach(function (n, k) { tone(n, t + k * 0.01, b.hold, 0.16); });
+          } else if (style === 'groove') {
             tone(b.bass, t, beatDur * 0.9, 0.28);
             b.notes.forEach(function (n) { tone(n, t + beatDur / 2, 0.3, 0.16); });
           } else if (style === 'waltz') {
@@ -793,7 +801,7 @@ function light(notes, caption) {
 }
 
 /* Which build is running: shown at the bottom of the path; keep it equal to the ?v= in index.html. */
-var APP_VERSION = '2026-12-25b';
+var APP_VERSION = '2026-12-25c';
 /* "Share HomeKey": the phone's own share menu with just the link; where there is none (most desktops), copy the link. */
 var SHARE_URL = 'https://nataliha4.github.io/homekey/';
 function shareLink(btn) {

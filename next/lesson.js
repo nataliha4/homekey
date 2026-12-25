@@ -79,11 +79,13 @@ CONTENT.chapters['1a'].play2 = {
   text: 'Time to make your own little tune! Here\'s how: start the groove, and play along! Any melody or sequence of notes, one note at a time, in any order and rhythm you like.',
   tips: ['Skip the black keys.', 'When the groove stops, end on <b>C</b>. Notice how it feels like landing home.'],
   caption: 'The groove plays C major: C, E, G',
-  beats: repeat(C_MAJOR, 24), beatDur: 0.75, // about 18 seconds, enough time for a little tune
+  // About 18 seconds, enough time for a little tune; the last chord rings out (hold, in seconds).
+  beats: repeat(C_MAJOR, 23).concat([{ notes: C_MAJOR.notes, bass: C_MAJOR.bass, caption: C_MAJOR.caption, hold: 2.6 }]), beatDur: 0.75,
+  ball: true, // the bouncing ball over the keys (Dec 25, 2026)
   // New design (Nov 25, 2026): Cady sets up the exercise, then a short reminder replaces her line on screen.
   voice: 'voice-1a-play-v2.mp3',
   intro: 'Your turn! In this groove, the chord stays home the whole time. But your melody doesn\'t have to! Make up a little tune, one note at a time. Skip the black keys, and when the groove stops, end on C. Hear how it lands home?',
-  reminder: 'Make up a little tune on the white keys. When the groove stops, end on <b class="iaccent">C</b>!'
+  reminder: 'Make up a little tune on the white keys. Follow the ball, and when it lands on the house, play <b class="iaccent">C</b>!'
 };
 
 var L = (function () {
@@ -159,7 +161,7 @@ var L = (function () {
     refresh();
   }
   function grooveHeard(id) {
-    if (id === 'play') { s.playGroove = true; ch().play.ready(); light(ch().play2.lit || C_MAJOR.notes, ch().play2.caption); }
+    if (id === 'play') { s.playGroove = true; ch().play.ready(); if (s.ball === 'landed') { light([60], 'Land on C: home!'); } else { light(ch().play2.lit || C_MAJOR.notes, ch().play2.caption); } }
     else { s.songs[id] = s.songs[id] || {}; s.songs[id].groove = true; }
   }
   // Called by app.js when all sounds stop: a playing groove counts as heard.
@@ -221,7 +223,7 @@ var L = (function () {
   }
   function goTo(i, back) {
     stopAll();
-    s.i = i; s.voice = 'idle'; s.spotOpen = null; s.groove = null;
+    s.i = i; s.voice = 'idle'; s.spotOpen = null; s.groove = null; s.ball = 'idle';
     var name = cur();
     Progress.reach(s.id, stepOf(name));
     state.lit = []; state.caption = '';
@@ -477,6 +479,87 @@ var L = (function () {
     return h + '<div class="lfeed ' + (good ? 'good' : 'bad') + '" id="lbottom" role="status"><div class="lfrow"><div class="lfic">' + (good ? ICON.check : ICON.cross) + '</div><div><div class="lft">' + (good ? 'Correct!' : 'Not quite') + '</div><div class="lfs">' + esc(words) + '</div></div></div>' +
       '<button type="button" class="lgo on" data-act="l-round">' + (last ? 'Continue' : 'Next round' + ICON.arrow) + '</button></div>' + (c.earV2 ? '</div>' : '');
   }
+  /* ---------- Play: the bouncing ball (Dec 25, 2026; mockup "Bouncing ball mockup") ----------
+     One stepping stone per beat, in bars of four, and a house marked C at the end. While the groove plays, the ball
+     hops onto a stone on every beat (timed by the audio clock); the last bar turns yellow with a 3, 2, 1 countdown,
+     and on the last beat it lands on the house as the C key lights up. s.ball: 'idle', 'running' or 'landed'. */
+  var BALL = { R: 11, GROUND: 124, X0: 16, GAP: 20.5, BAR_GAP: 14, BAR: 4 };
+  var ballRaf = 0;
+  function ballXs(n) {
+    var out = [];
+    for (var i = 0; i < n; i++) { out.push(BALL.X0 + i * BALL.GAP + Math.floor(i / BALL.BAR) * BALL.BAR_GAP + (i === n - 1 ? 10 : 0)); }
+    return out;
+  }
+  // Where the groove is: beat index i and how far into it (f), from the audio clock.
+  function ballAt(n) {
+    if (s.ball === 'landed') { return { i: n - 1, f: 0, e: n - 1 + (Sound.now() - (s.landedAt || 0)) / ch().play2.beatDur }; }
+    if (s.ball !== 'running') { return { i: 0, f: 0, e: -1 }; }
+    var e = (Sound.now() - Sound.startedAt()) / ch().play2.beatDur;
+    if (e < 0) { return { i: 0, f: 0, e: e }; }
+    var i = Math.min(Math.floor(e), n - 1);
+    return { i: i, f: i >= n - 1 ? 0 : e - i, e: e };
+  }
+  function ballGeom(n, i, f) {
+    var xs = ballXs(n), a = xs[i], b = xs[Math.min(i + 1, n - 1)], R = BALL.R;
+    var onStone = BALL.GROUND - R, onHouse = BALL.GROUND - 42 - R + 2; // the final landing is on the roof's peak
+    var base = i >= n - 1 ? onHouse : i === n - 2 ? onStone + (onHouse - onStone) * f : onStone;
+    var h = i >= n - 1 ? 0 : 4 * f * (1 - f) * 52, x = a + (b - a) * f, cy = base - h;
+    var sq = i < n - 1 && (f < 0.07 || f > 0.93) ? 0.8 : 1; // a little squash on each touchdown
+    return { x: x, cy: cy, h: h, sq: sq, xs: xs };
+  }
+  function ballText(n, at) {
+    var lastBar = n - BALL.BAR;
+    if (s.ball === 'landed') { return { t: at.e > n + 1 ? 'Home!' : 'Now: C!', go: true }; }
+    if (s.ball !== 'running') { return { t: 'Follow the ball: one hop per beat', go: false }; }
+    if (at.i >= lastBar) { return { t: 'Get ready to land on C…', go: true }; }
+    if (at.i >= lastBar - 1) { return { t: 'Last bar coming up', go: true }; }
+    return { t: 'Bar ' + (Math.floor(at.i / BALL.BAR) + 1) + ' of ' + Math.ceil(n / BALL.BAR), go: false };
+  }
+  function roadHtml() {
+    var n = ch().play2.beats.length, at = ballAt(n), g = ballGeom(n, at.i, at.f), xs = g.xs, G = BALL.GROUND, hx = xs[n - 1];
+    var lit = s.ball === 'landed' || (s.ball === 'running' && at.i >= n - BALL.BAR - 1), h = '';
+    for (var i = 0; i < n - 1; i++) {
+      h += '<rect class="lstone' + (i >= n - BALL.BAR && lit ? ' on' : '') + (i % BALL.BAR === 0 ? ' first' : '') + '" data-i="' + i + '" x="' + (xs[i] - 8) + '" y="' + G + '" width="16" height="9" rx="4.5"></rect>';
+    }
+    h += '<rect x="' + (hx - 17) + '" y="' + (G - 22) + '" width="34" height="31" rx="3" fill="#F4F1EA"></rect>' +
+      '<path d="M' + (hx - 24) + ' ' + (G - 20) + ' L' + hx + ' ' + (G - 42) + ' L' + (hx + 24) + ' ' + (G - 20) + ' Z" fill="#6AD1C7"></path>' +
+      '<text x="' + hx + '" y="' + (G + 3) + '" text-anchor="middle" class="lhouse">C</text>' +
+      '<text id="lball-count" class="lcount" x="0" y="34" text-anchor="middle" opacity="0"></text>' +
+      '<ellipse id="lball-shadow" cx="' + g.x + '" cy="' + (G + 4) + '" rx="9" ry="2.5" fill="#000" opacity="' + (at.i >= n - 1 ? 0 : 0.35) + '"></ellipse>' +
+      '<circle id="lball" cx="' + g.x + '" cy="' + g.cy + '" r="' + BALL.R + '" fill="#F5B841"></circle>';
+    var txt = ballText(n, at);
+    return '<div class="lroad"><svg viewBox="0 0 600 150" role="img" aria-label="A road of stepping stones, one per beat, ending at a house marked C">' + h + '</svg></div>' +
+      '<p class="lroadst' + (txt.go ? ' go' : '') + '" id="lball-status" aria-live="polite">' + esc(txt.t) + '</p>';
+  }
+  // Moves the ball every frame while the groove plays; stops itself when the screen changes or the groove is stopped.
+  function ballFrame() {
+    ballRaf = 0;
+    if (!s || cur() !== 'play' || state.view !== 'lesson') { return; }
+    var n = ch().play2.beats.length, at = ballAt(n);
+    if (s.ball === 'running' && s.groove !== 'play' && at.e < n - 1) { s.ball = 'idle'; refresh(); return; } // stopped early
+    if (s.ball === 'running' && at.e >= n - 1) { s.ball = 'landed'; s.landedAt = Sound.now(); light([60], 'Land on C: home!'); refresh(); } // only C stays lit
+    var ball = document.getElementById('lball');
+    if (ball) {
+      var g = ballGeom(n, at.i, at.f), bottom = g.cy + BALL.R;
+      ball.setAttribute('cx', g.x); ball.setAttribute('cy', g.cy);
+      ball.setAttribute('transform', 'translate(' + g.x + ' ' + bottom + ') scale(' + (2 - g.sq) + ' ' + g.sq + ') translate(' + (-g.x) + ' ' + (-bottom) + ')');
+      var sh = document.getElementById('lball-shadow');
+      if (sh) { sh.setAttribute('cx', g.x); sh.setAttribute('rx', Math.max(3, 9 - g.h / 7)); sh.setAttribute('opacity', at.i >= n - 1 ? 0 : 0.35); }
+      var lastBar = n - BALL.BAR, lit = s.ball === 'landed' || at.i >= lastBar - 1;
+      document.querySelectorAll('.lstone').forEach(function (r) { r.classList.toggle('on', lit && Number(r.getAttribute('data-i')) >= lastBar); });
+      var cnt = document.getElementById('lball-count');
+      if (cnt) {
+        var show = s.ball === 'running' && at.i >= lastBar && at.i < n - 1;
+        cnt.textContent = show ? String(n - 1 - at.i) : ''; cnt.setAttribute('x', g.x); cnt.setAttribute('opacity', show ? 1 - at.f * 0.7 : 0);
+      }
+      var st = document.getElementById('lball-status'), txt = ballText(n, ballAt(n));
+      if (st && st.textContent !== txt.t) { st.textContent = txt.t; st.classList.toggle('go', txt.go); }
+    }
+    // Keep going through the landing, until the last chord has rung out.
+    if (s.ball === 'running' || (s.ball === 'landed' && Sound.now() - (s.landedAt || 0) < 3.2)) { ballRaf = requestAnimationFrame(ballFrame); }
+  }
+  function startBall() { s.ball = 'running'; s.landedAt = 0; if (!ballRaf) { ballRaf = requestAnimationFrame(ballFrame); } }
+
   function hasPiano() { try { return localStorage.getItem('homekey.hasPiano') === 'yes'; } catch (e) { return false; } }
   function play2Html() {
     var p = ch().play2, v = s.voice, done = !!s.heard.play || !!s.read.play;
@@ -490,7 +573,9 @@ var L = (function () {
       h += '<div class="llinkslot"><button type="button" class="llink" data-act="l-read">Can’t play sound? Read it instead</button></div>';
       return h + '<div class="grow"></div>' + bottomHtml('I played it', false);
     }
-    h += '<div class="grow"></div>' + keyboardHtml().replace('<div class="kb">', '<div class="lend" aria-hidden="true"><span>End here</span></div><div class="kb">');
+    var kb = keyboardHtml();
+    if (p.ball && s.ball === 'landed') { kb = kb.replace('data-note="60"', 'data-note="60" data-land="1"'); } // the ball landed: play C!
+    h += '<div class="grow"></div>' + (p.ball ? roadHtml() : '') + kb.replace('<div class="kb">', '<div class="lend" aria-hidden="true"><span>End here</span></div><div class="kb">');
     h += '<p class="lsmall">' + (hasPiano() ? 'Play on your piano, or on these keys.' : 'Play on these keys.') + '</p>';
     h += s.groove === 'play'
       ? '<button type="button" class="btn ready lgroove" data-act="l-groove" data-i="play">' + ICON.stop + 'Stop</button>'
@@ -590,7 +675,7 @@ var L = (function () {
       var gi = el.getAttribute('data-i'), gid = gi === 'play' ? 'play' : 'song' + gi;
       if (s.groove === gid) { stopAll(); if (gid !== 'play') { light([], ''); } refresh(); return; }
       if (s.spotOpen !== null) { Spotify.forget(); s.spotOpen = null; render(); }
-      if (gid === 'play') { startGroove('play', c.play2.beats, c.play2.beatDur, 'groove'); }
+      if (gid === 'play') { startGroove('play', c.play2.beats, c.play2.beatDur, 'groove'); if (c.play2.ball) { startBall(); refresh(); } }
       else { var sg = c.songs[Number(gi)]; startGroove(gid, sg.beats, sg.beatDur, sg.style || 'groove'); }
     }
     else if (act === 'l-spot') {
