@@ -48,7 +48,9 @@ var Intro = (function () {
   }
 
   /* ---------- Cady's voice: 'idle' | 'loading' | 'speaking'; heard once it ends or is stopped ---------- */
-  function say(line, key) {
+  function say(line, key, tapped) {
+    // Text mode: Cady stays quiet unless tapped; her words are on screen already, so count the line as heard.
+    if (TextMode.on() && !tapped) { s.heard[key] = true; refresh(); return; }
     Voice.stop(); clearTimers(); // not stopAll: a piano note may still be ringing
     var i = s.i;
     s.voice = 'loading'; s.saying = key; refresh();
@@ -63,7 +65,7 @@ var Intro = (function () {
     if (s.voice !== 'idle') { Voice.stop(); ended(); return; }
     var sc = cur();
     // After the answer on screens 2 and 4, Cady repeats her reply; before it, her question.
-    say(sc.after && s.answered[sc.id] ? sc.after : sc, sc.after && s.answered[sc.id] ? sc.id + '-ok' : sc.id);
+    say(sc.after && s.answered[sc.id] ? sc.after : sc, sc.after && s.answered[sc.id] ? sc.id + '-ok' : sc.id, true);
   }
   // Called by app.js when a piano key or another sound hushes the voice.
   function onHush() {
@@ -72,7 +74,7 @@ var Intro = (function () {
 
   /* ---------- Moving through the screens ---------- */
   function start() {
-    s = { lit: -1, i: 0, voice: 'idle', saying: null, heard: {}, read: false, answered: {}, piano: null };
+    s = { lit: -1, i: 0, voice: 'idle', saying: null, heard: {}, read: TextMode.on(), answered: {}, piano: null };
     state.lit = []; state.caption = '';
     go('intro');
     render();
@@ -89,7 +91,8 @@ var Intro = (function () {
   function canContinue() {
     var id = cur().id;
     if (id === 'hello') { return !!s.heard.hello || s.read; }
-    if (id === 'sound' || id === 'piano') { return !!s.answered[id]; }
+    if (id === 'sound') { return !!s.answered.sound || TextMode.on(); }
+    if (id === 'piano') { return !!s.answered.piano; }
     return !!s.heard[id]; // 'how' and 'ready': once Cady has finished (or been stopped with a tap)
   }
   // A piano key on the sound-check screen: the note plays (app.js), then Cady confirms.
@@ -137,7 +140,6 @@ var Intro = (function () {
       var shown = s.voice !== 'idle' || s.heard.hello || s.read;
       h += bigCady();
       h += '<div class="lsubs" aria-live="polite">' + (shown ? '<p>' + esc(sc.words) + '</p>' : '') + '</div>';
-      h += '<div class="llinkslot">' + (shown ? '' : '<button type="button" class="llink" data-act="i-read">Can’t play sound? Read it instead</button>') + '</div>';
       return h + bottomHtml('Continue', canContinue());
     }
     if (sc.id === 'sound') {
@@ -145,7 +147,10 @@ var Intro = (function () {
       h += smallCady(esc(sc.words));
       h += '<div class="grow"></div><div class="icheck" aria-live="polite">' + (s.answered.sound ? '<span' + (s.checkShown ? ' class="still"' : '') + '>✓ ' + esc(sc.after.words) + '</span>' : '') + '</div>';
       h += keyboardHtml();
-      h += '<p class="lsmall">No sound? Check that your phone isn’t on silent.</p><div class="grow"></div>';
+      // The one place to choose text mode during the intro (Dec 25, 2026); it can be changed later on the Path.
+      h += '<p class="lsmall">No sound? Check that your phone isn’t on silent.</p>';
+      h += '<p class="lsmall">' + (TextMode.on() ? 'Cady’s words will show as text. To hear her again, switch at the bottom of the Path.'
+        : '<button type="button" class="llink" data-act="i-textmode">Can’t hear anything right now? Read Cady instead</button>') + '</p><div class="grow"></div>';
       return h + bottomHtml('Continue', canContinue());
     }
     if (sc.id === 'how') {
@@ -183,7 +188,7 @@ var Intro = (function () {
       if (s.i < SCREENS.length - 1) { goTo(s.i + 1); } else { stopAll(); clearTimers(); setDone(true); s = null; startChapter('1a', { cadyStarts: true }); }
     }
     else if (act === 'i-back') { if (s.i > 0) { goTo(s.i - 1, true); } } // no auto-voice: tap Cady to hear her again
-    else if (act === 'i-read') { s.read = true; refresh(); }
+    else if (act === 'i-textmode') { Voice.stop(); s.voice = 'idle'; TextMode.set(true); s.read = true; refresh(); }
     else if (act === 'i-next') { if (canContinue() && s.i < SCREENS.length - 1) { goTo(s.i + 1); } }
     else if (act === 'i-piano') {
       var first = !s.answered.piano;

@@ -203,6 +203,7 @@ var L = (function () {
     var pickV = list[Math.floor(Math.random() * list.length)], round = s.round, done = false;
     lastVerdict = pickV[0];
     var go = function () { if (!done && s && s.round === round && s.picked) { done = true; then(); } };
+    if (TextMode.on()) { timers.push(setTimeout(go, 400)); return; } // text mode: no spoken verdict
     Voice.play(pickV[0], pickV[1], function () {}, function () { timers.push(setTimeout(go, 150)); });
     timers.push(setTimeout(go, 3000)); // in case the clip never reports its end
   }
@@ -217,10 +218,11 @@ var L = (function () {
     s.list = ['idea', 'demo'];
     CONTENT.chapters[id].songs.forEach(function (x, i) { s.list.push('song' + i); });
     s.list.push('ear', 'play', 'recap');
+    if (TextMode.on()) { s.list.forEach(function (n) { s.read[n] = true; }); } // her words show right away
     state.chapter = id; state.lit = []; state.caption = '';
     go('lesson');
     render();
-    if (opts && opts.cadyStarts && voiceFor('idea')) { speak(); }
+    if (opts && opts.cadyStarts && voiceFor('idea') && !TextMode.on()) { speak(); }
   }
   function goTo(i, back) {
     stopAll();
@@ -236,7 +238,7 @@ var L = (function () {
     // Without a voice guide, the first chords play as soon as the ear training opens.
     if (name === 'ear' && !voiceFor('ear')) { ask(); }
     // The new Songs screen is reached by tapping Continue, so Cady may start by herself (not when coming back).
-    if ((v2Song(name) || (name === 'ear' && ch().earV2) || (name === 'play' && ch().play2.voice) || (name === 'recap' && ch().recap2)) && !back && !s.heard[name] && voiceFor(name)) { speak(); }
+    if ((v2Song(name) || (name === 'ear' && ch().earV2) || (name === 'play' && ch().play2.voice) || (name === 'recap' && ch().recap2)) && !back && !s.heard[name] && !s.read[name] && voiceFor(name)) { speak(); }
   }
   function canContinue(name) {
     var si = songIndex(name);
@@ -276,10 +278,6 @@ var L = (function () {
       : v === 'speaking' ? ICON.bars + 'Playing · tap to stop'
       : (s.heard[name] ? ICON.again + 'Listen again' : ICON.play + (optional ? 'Listen' : 'Tap to listen'));
     return '<button type="button" class="' + cls + '" data-act="l-speak" data-voice="' + v + '">' + inner + '</button>';
-  }
-  function readLink(name) {
-    if (!voiceFor(name) || s.voice !== 'idle' || s.heard[name] || s.read[name]) { return ''; }
-    return '<button type="button" class="llink" data-act="l-read">Can’t play sound? Read it instead</button>';
   }
   // A screen still waiting for its action shows a small "Skip" under the gray Continue (handy when testing,
   // and for anyone who'd rather not wait for the voice). Its slot keeps its height, so nothing jumps.
@@ -331,7 +329,6 @@ var L = (function () {
       '<svg aria-hidden="true" viewBox="30 10 260 190">' + (c.mood === 'sad' ? SAD_SCENE : NOTE_SCENE) + '</svg></button>' +
       '<div class="lhint">' + (st === 'idle' ? 'Tap Cady' : '') + '</div></div>'; // shown every time she waits, as in the intro
     h += '<div class="lsubs' + (shown ? fadeOnce('subs-idea') : '') + '" aria-live="polite">' + (shown ? (c.explainV2 || c.explain).map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') : '') + '</div>';
-    h += '<div class="llinkslot">' + readLink('idea') + '</div>'; // a fixed slot, so nothing moves when the link goes away
     return h + bottomHtml('Continue', canContinue('idea'));
   }
   function demoHtml() {
@@ -377,7 +374,6 @@ var L = (function () {
     h += '<div class="irow lsongrow"><button type="button" class="lnote ismall" data-act="l-speak" data-state="' + st + '" aria-label="' + label + '">' +
       '<svg aria-hidden="true" viewBox="80 20 140 140">' + CADY + '</svg></button>' +
       '<p class="lp lsubline" aria-live="polite">' + (v !== 'idle' || done ? esc(line.intro) : '') + '</p></div>';
-    h += '<div class="llinkslot">' + (done ? '' : '<button type="button" class="llink" data-act="l-read">Can’t play sound? Read it instead</button>') + '</div>';
     h += '<div class="grow"></div>';
     if (done) {
       h += '<div class="lcard' + fadeOnce('card-' + id) + '"><div class="lsong"><div class="lsongic">' + ICON.note + '</div><div><div class="lsongt">' + esc(song.title) + '</div><div class="lsongs">' + esc(song.artist) + ' · ' + esc(song.kind) + '</div></div></div>' +
@@ -417,7 +413,6 @@ var L = (function () {
       (song.note ? '<div class="lsongs">' + esc(song.note) + '</div>' : '') +
       '<div class="lctl" id="song-ctl">' + songCtlHtml(i) + '</div>' +
       '<div class="spot lspot" id="spot-' + i + '"></div></div>';
-    h += readLink(id);
     h += '<div class="grow"></div>' + keyboardHtml();
     return h + bottomHtml('Continue', canContinue(id));
   }
@@ -441,8 +436,7 @@ var L = (function () {
     h += '<div class="irow lsongrow"><button type="button" class="lnote ismall" data-act="l-speak" data-state="' + st + '" aria-label="' + (st === 'speaking' || st === 'loading' ? 'Stop Cady' : 'Hear Cady again') + '">' +
           '<svg aria-hidden="true" viewBox="80 20 140 140">' + CADY + '</svg></button>' +
           '<p class="lp lsubline" aria-live="polite">' + (v !== 'idle' || done ? esc(c.earV2.intro) : '') + '</p></div>';
-        h += '<div class="llinkslot">' + (done ? '' : '<button type="button" class="llink" data-act="l-read">Can’t play sound? Read it instead</button>') + '</div>';
-        if (!done) { return h + '<div class="grow"></div>' + bottomHtml('Continue', false, null, true, '<button type="button" class="llink lskip" data-act="l-skip">Skip the ear training</button>'); }
+            if (!done) { return h + '<div class="grow"></div>' + bottomHtml('Continue', false, null, true, '<button type="button" class="llink lskip" data-act="l-skip">Skip the ear training</button>'); }
       }
       waitVoice = false;
     } else if (voiceFor('ear')) {
@@ -567,7 +561,6 @@ var L = (function () {
       '<svg aria-hidden="true" viewBox="80 20 140 140">' + CADY + '</svg></button>' +
       '<p class="lp lsubline' + (done ? ' short' : '') + '" aria-live="polite">' + (compact ? p.reminderShort : done ? p.reminder : v !== 'idle' ? esc(p.intro) : '') + '</p></div>';
     if (!done) {
-      h += '<div class="llinkslot"><button type="button" class="llink" data-act="l-read">Can’t play sound? Read it instead</button></div>';
       return h + '<div class="grow"></div>' + bottomHtml('I played it', false);
     }
     var kb = keyboardHtml();

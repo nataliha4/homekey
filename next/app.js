@@ -823,7 +823,21 @@ function light(notes, caption) {
 }
 
 /* Which build is running: shown at the bottom of the path; keep it equal to the ?v= in index.html. */
-var APP_VERSION = '2026-12-25g';
+var APP_VERSION = '2026-12-25h';
+/* Text mode (Dec 25, 2026): one setting, on the Path (and offered at the intro's sound check), replaces the
+   "Can't play sound? Read it instead" link that used to sit on every screen. When on, Cady stays quiet and her
+   words show right away; tapping her still plays her line. localStorage homekey.textMode; Reset progress clears it. */
+var TextMode = {
+  KEY: 'homekey.textMode',
+  on: function () { try { return localStorage.getItem(this.KEY) === '1'; } catch (e) { return false; } },
+  set: function (v) { try { if (v) { localStorage.setItem(this.KEY, '1'); } else { localStorage.removeItem(this.KEY); } } catch (e) {} }
+};
+function textModeHtml() {
+  var t = TextMode.on();
+  return '<div class="update-row tmrow"><span class="small muted">Cady</span><div class="tmseg" role="group" aria-label="How Cady speaks">' +
+    '<button type="button" data-act="textmode" data-v="0" aria-pressed="' + !t + '"' + (t ? '' : ' class="on"') + '>🔊 Talks</button>' +
+    '<button type="button" data-act="textmode" data-v="1" aria-pressed="' + t + '"' + (t ? ' class="on"' : '') + '>📖 Text only</button></div></div>';
+}
 /* "Share HomeKey": the phone's own share menu with just the link; where there is none (most desktops), copy the link. */
 var SHARE_URL = 'https://nataliha4.github.io/homekey/';
 function shareLink(btn) {
@@ -901,6 +915,7 @@ function pathHtml() {
     h += '<div class="reset-row">' + (state.askReset
       ? '<span class="small muted">Erase your progress on this device?</span><button type="button" class="btn quiet" id="reset-yes" data-act="reset-yes">Yes, erase it</button><button type="button" class="btn quiet" id="reset-no" data-act="reset-no">Keep it</button>'
       : '<button type="button" class="btn quiet" id="how" data-act="how">How it works</button><button type="button" class="btn quiet" id="reset-ask" data-act="reset-ask">Reset progress</button>') + '</div>';
+    h += textModeHtml();
     h += '<div class="update-row"><button type="button" class="btn quiet" data-act="share">Share HomeKey</button><button type="button" class="btn quiet" data-act="refresh">Check for updates</button><span class="small muted">Version ' + APP_VERSION + '</span></div>';
   }
   return h;
@@ -1251,7 +1266,8 @@ view.addEventListener('click', function (e) {
   else if (act === 'back') { go('path'); state.askReset = false; render(); }
   else if (act === 'reset-ask') { state.askReset = true; render('reset-no'); }
   else if (act === 'reset-no') { state.askReset = false; render('reset-ask'); }
-  else if (act === 'reset-yes') { Progress.reset(); setWelcomed(false); if (typeof Intro !== 'undefined') { Intro.setDone(false); } state.askReset = false; go('welcome'); render(); }
+  else if (act === 'textmode') { TextMode.set(el.getAttribute('data-v') === '1'); render(); }
+  else if (act === 'reset-yes') { Progress.reset(); setWelcomed(false); TextMode.set(false); if (typeof Intro !== 'undefined') { Intro.setDone(false); } state.askReset = false; go('welcome'); render(); }
   else if (act === 'demo') {
     stopAll(); lastPlayLen = 2; ch.demo();
     markHeard();
@@ -1385,7 +1401,7 @@ document.addEventListener('DOMContentLoaded', function () { render(); });
   } catch (e) { return; }
   var box = document.createElement('div');
   box.className = 'volpanel';
-  box.innerHTML = '<label>Keyboard <b id="volval"></b><input id="volin" type="range" min="0" max="15" step="1"></label>' +
+  box.innerHTML = '<label>Keyboard <b id="volval"></b><input id="volin" type="range" min="0" max="20" step="1"></label>' +
     '<button type="button" id="voltest">Test</button>';
   document.body.appendChild(box); document.body.classList.add('volon');
   var inp = document.getElementById('volin'), val = document.getElementById('volval');

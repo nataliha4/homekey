@@ -352,6 +352,10 @@ body.volon { padding-top: 60px; } /* keep ✕ and the steps visible under the sl
 .volpanel label { flex: 1; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
 .volpanel input { flex: 1; accent-color: var(--accent); }
 .volpanel button { border: 0; border-radius: 10px; padding: 6px 10px; background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 13px; }
+/* Cady: Talks / Text only, on the Path (Dec 25, 2026) */
+.tmseg { display: inline-flex; border: 1px solid #2C3A52; border-radius: 12px; overflow: hidden; }
+.tmseg button { border: 0; background: transparent; color: var(--muted); padding: 8px 12px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.tmseg button.on { background: #1B2638; color: #6AD1C7; box-shadow: inset 0 0 0 1px #6AD1C7; border-radius: 12px; }
 .lsmall { margin: 0; text-align: center; font-size: 14px; color: var(--muted); }
 .lwin { display: flex; gap: 14px; align-items: center; }
 .lgot { margin-top: 4px; font-weight: 700; color: var(--ok); }
@@ -459,6 +463,7 @@ body.volon { padding-top: 60px; } /* keep ✕ and the steps visible under the sl
 .istep span:not(.ico) { font-size: 14px; color: var(--muted); }
 .iaccent { color: var(--accent); }
 .update-row { display: flex; flex-direction: column; align-items: center; gap: 4px; padding-bottom: 8px; }
+.update-row.tmrow { flex-direction: row; justify-content: center; gap: 10px; }
 </style>
 </head>
 <body>
@@ -469,8 +474,8 @@ body.volon { padding-top: 60px; } /* keep ✕ and the steps visible under the sl
   </button>
   <main id="view" class="stack" style="gap: 20px"></main>
 </div>
-<script src="app.js?v=2026-12-25g"></script>
-<script src="lesson.js?v=2026-12-25g"></script>
-<script src="intro.js?v=2026-12-25g"></script>
+<script src="app.js?v=2026-12-25h"></script>
+<script src="lesson.js?v=2026-12-25h"></script>
+<script src="intro.js?v=2026-12-25h"></script>
 </body>
 </html>
