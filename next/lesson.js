@@ -373,8 +373,7 @@ var L = (function () {
     var st = v === 'speaking' ? 'speaking' : v === 'loading' ? 'loading' : done ? 'heard' : 'idle';
     var label = st === 'speaking' || st === 'loading' ? 'Stop Cady' : st === 'heard' ? 'Hear Cady again' : 'Tap Cady to listen';
     var h = stepLabel(id) + '<h1 class="lh">' + esc(line.headline) + '</h1>';
-    var compact = p.ball && st === 'heard'; // with the ball, Cady shrinks once she's said her piece
-    h += '<div class="irow lsongrow' + (compact ? ' lcompact' : '') + '"><button type="button" class="lnote ismall" data-act="l-speak" data-state="' + st + '" aria-label="' + label + '">' +
+    h += '<div class="irow lsongrow"><button type="button" class="lnote ismall" data-act="l-speak" data-state="' + st + '" aria-label="' + label + '">' +
       '<svg aria-hidden="true" viewBox="80 20 140 140">' + CADY + '</svg></button>' +
       '<p class="lp lsubline" aria-live="polite">' + (v !== 'idle' || done ? esc(line.intro) : '') + '</p></div>';
     h += '<div class="llinkslot">' + (done ? '' : '<button type="button" class="llink" data-act="l-read">Can’t play sound? Read it instead</button>') + '</div>';
@@ -438,8 +437,7 @@ var L = (function () {
       // Once she's done, the game takes her place: every round then has the same layout, and nothing jumps while playing.
       if (talk) {
         var st = v === 'speaking' ? 'speaking' : v === 'loading' ? 'loading' : done ? 'heard' : 'idle';
-        var compact = p.ball && st === 'heard'; // with the ball, Cady shrinks once she's said her piece
-    h += '<div class="irow lsongrow' + (compact ? ' lcompact' : '') + '"><button type="button" class="lnote ismall" data-act="l-speak" data-state="' + st + '" aria-label="' + (st === 'speaking' || st === 'loading' ? 'Stop Cady' : 'Hear Cady again') + '">' +
+    h += '<div class="irow lsongrow"><button type="button" class="lnote ismall" data-act="l-speak" data-state="' + st + '" aria-label="' + (st === 'speaking' || st === 'loading' ? 'Stop Cady' : 'Hear Cady again') + '">' +
           '<svg aria-hidden="true" viewBox="80 20 140 140">' + CADY + '</svg></button>' +
           '<p class="lp lsubline" aria-live="polite">' + (v !== 'idle' || done ? esc(c.earV2.intro) : '') + '</p></div>';
         h += '<div class="llinkslot">' + (done ? '' : '<button type="button" class="llink" data-act="l-read">Can’t play sound? Read it instead</button>') + '</div>';
