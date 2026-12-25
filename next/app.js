@@ -1,11 +1,28 @@
 
 /* ---------- Sound: synthesized for now; swap this one module for sampled piano later ---------- */
 var Sound = (function () {
-  var ctx = null, live = [], started = 0;
+  var ctx = null, live = [], started = 0, master = null;
+  // Keyboard loudness (Dec 25, 2026): its short, fading notes sounded much quieter than Cady and Spotify, so every
+  // keyboard sound goes through one boost (in dB) and a limiter that keeps stacked chords from distorting.
+  // A temporary slider (open the app with ?vol=1, hide it with ?vol=0) tries other levels: homekey.kbBoost.
+  var BOOST_DB = 6;
+  function boostDb() {
+    try { var v = localStorage.getItem('homekey.kbBoost'); if (v !== null && !isNaN(Number(v))) { return Number(v); } } catch (e) {}
+    return BOOST_DB;
+  }
   function ac() {
     if (!ctx) { var AC = window.AudioContext || window.webkitAudioContext; ctx = new AC(); }
     if (ctx.state === 'suspended') { ctx.resume(); }
     return ctx;
+  }
+  function out() {
+    if (!master) {
+      var c = ac(), lim = c.createDynamicsCompressor();
+      lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.003; lim.release.value = 0.12;
+      master = c.createGain(); master.gain.value = Math.pow(10, boostDb() / 20);
+      master.connect(lim); lim.connect(c.destination);
+    }
+    return master;
   }
   function tone(midi, when, dur, vol, attack) {
     var c = ac();
@@ -17,7 +34,7 @@ var Sound = (function () {
     var o1 = c.createOscillator(); o1.type = 'triangle'; o1.frequency.value = f;
     var o2 = c.createOscillator(); o2.type = 'sine'; o2.frequency.value = f * 2;
     var g2 = c.createGain(); g2.gain.value = 0.25;
-    o1.connect(g); o2.connect(g2); g2.connect(g); g.connect(c.destination);
+    o1.connect(g); o2.connect(g2); g2.connect(g); g.connect(out());
     o1.start(when); o2.start(when);
     o1.stop(when + dur + 0.05); o2.stop(when + dur + 0.05);
     live.push(o1, o2);
@@ -29,6 +46,11 @@ var Sound = (function () {
   }
   return {
     stop: stop,
+    boostDb: boostDb,
+    setBoost: function (db) {
+      try { localStorage.setItem('homekey.kbBoost', String(db)); } catch (e) {}
+      if (master) { master.gain.value = Math.pow(10, db / 20); }
+    },
     // The audio clock, and when the latest beats() started on it: the Play step's bouncing ball follows these.
     now: function () { try { return ac().currentTime; } catch (e) { return 0; } },
     startedAt: function () { return started; },
@@ -801,7 +823,7 @@ function light(notes, caption) {
 }
 
 /* Which build is running: shown at the bottom of the path; keep it equal to the ?v= in index.html. */
-var APP_VERSION = '2026-12-25e';
+var APP_VERSION = '2026-12-25f';
 /* "Share HomeKey": the phone's own share menu with just the link; where there is none (most desktops), copy the link. */
 var SHARE_URL = 'https://nataliha4.github.io/homekey/';
 function shareLink(btn) {
@@ -1352,3 +1374,23 @@ document.getElementById('home').addEventListener('click', function () {
 if (!hasBeenWelcomed() && Progress.count() === 0) { state.view = 'welcome'; }
 // First draw once every script has loaded (lesson.js and intro.js come after this file): the path needs Intro.
 document.addEventListener('DOMContentLoaded', function () { render(); });
+
+/* Temporary keyboard volume slider (Dec 25, 2026), to pick the keyboard level on a real phone.
+   Open the app with ?vol=1 to show it (it stays until ?vol=0). Remove once the level is chosen. */
+(function () {
+  try {
+    var q = location.search.match(/[?&]vol=([01])/);
+    if (q) { localStorage.setItem('homekey.volPanel', q[1]); }
+    if (localStorage.getItem('homekey.volPanel') !== '1') { return; }
+  } catch (e) { return; }
+  var box = document.createElement('div');
+  box.className = 'volpanel';
+  box.innerHTML = '<label>Keyboard <b id="volval"></b><input id="volin" type="range" min="0" max="15" step="1"></label>' +
+    '<button type="button" id="voltest">Test</button>';
+  document.body.appendChild(box); document.body.classList.add('volon');
+  var inp = document.getElementById('volin'), val = document.getElementById('volval');
+  function show() { val.textContent = '+' + inp.value + ' dB'; }
+  inp.value = String(Sound.boostDb()); show();
+  inp.addEventListener('input', function () { Sound.setBoost(Number(inp.value)); show(); });
+  document.getElementById('voltest').addEventListener('click', function () { Sound.chord([60, 64, 67]); });
+})();
