@@ -8,7 +8,7 @@ var Intro = (function () {
   var DONE_KEY = 'homekey.introDone', PIANO_KEY = 'homekey.hasPiano';
   var SCREENS = [
     { id: 'hello', title: 'Meet Cady', voice: 'voice-intro-1-hello.mp3',
-      words: 'Hi! I\'m Cady, your music guide. Whenever you see me with my little dots, tap me and I\'ll tell you something.' },
+      words: 'Hi! I\'m Cady, your music guide. Whenever you see the play sign in my bubble, tap me and I\'ll tell you something.' },
     { id: 'sound', title: 'Can you hear me?', voice: 'voice-intro-2-sound.mp3',
       words: 'First, let\'s make sure you can hear me. Tap any key on the piano.',
       after: { voice: 'voice-intro-2-sound-ok.mp3', words: 'Lovely! Your sound works.' } },
@@ -137,7 +137,7 @@ var Intro = (function () {
   function body() {
     var sc = cur(), h = '<h1 class="lh">' + esc(sc.title) + '</h1>';
     if (sc.id === 'hello') {
-      var shown = s.voice !== 'idle' || s.heard.hello || s.read;
+      var shown = s.read; // her words show in text mode only (Dec 25, 2026)
       h += bigCady();
       h += '<div class="lsubs" aria-live="polite">' + (shown ? '<p>' + esc(sc.words) + '</p>' : '') + '</div>';
       return h + bottomHtml('Continue', canContinue());
@@ -154,7 +154,7 @@ var Intro = (function () {
       return h + bottomHtml('Continue', canContinue());
     }
     if (sc.id === 'how') {
-      h += smallCady(esc(sc.shown));
+      h += smallCady(TextMode.on() ? esc(sc.shown) : '');
       h += '<div class="isteps">' + STEPS.map(function (x, j) {
         return '<div class="istep' + (j === s.lit ? ' on' : '') + '"><span class="ico" aria-hidden="true">' + x[0] + '</span><div><b>' + x[1] + '</b><span>' + x[2] + '</span></div></div>';
       }).join('') + '</div><div class="grow"></div>';
@@ -171,7 +171,7 @@ var Intro = (function () {
     }
     h += '<div class="lstage"><button type="button" class="lnote" data-act="i-speak" data-state="' + cadyState('ready') + '" aria-label="Hear Cady again">' +
       '<svg aria-hidden="true" viewBox="30 10 260 190">' + L.scene + '</svg></button></div>';
-    h += '<div class="lsubs"><p>Let’s start with your first chapter: <b class="iaccent">One chord, home</b>.</p></div>';
+    h += '<div class="lsubs">' + (TextMode.on() ? '<p>Let’s start with your first chapter: <b class="iaccent">One chord, home</b>.</p>' : '') + '</div>';
     return h + bottomHtml('Start chapter 1a', canContinue(), 'i-finish');
   }
   function html() { return '<div class="lesson intro">' + topHtml() + body() + '</div>'; }

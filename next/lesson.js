@@ -137,7 +137,8 @@ var L = (function () {
   }
   // The voice is the first thing to do on a screen that has one, until it has been heard (or read instead).
   function voiceFirst(name) { return !!voiceFor(name) && name !== 'recap' && !s.heard[name] && !s.read[name]; }
-  function textShown(name) { return !voiceFor(name) || s.voice !== 'idle' || s.heard[name] || s.read[name]; }
+  // Subtitles that only repeat Cady show in text mode only (Dec 25, 2026); with her voice on, she just talks.
+  function textShown(name) { return !voiceFor(name) || TextMode.on(); }
 
   function speak() {
     var name = cur(), v = voiceFor(name);
@@ -373,7 +374,7 @@ var L = (function () {
     var h = stepLabel(id) + '<h1 class="lh">' + esc(line.headline) + '</h1>';
     h += '<div class="irow lsongrow"><button type="button" class="lnote ismall" data-act="l-speak" data-state="' + st + '" aria-label="' + label + '">' +
       '<svg aria-hidden="true" viewBox="80 20 140 140">' + CADY + '</svg></button>' +
-      '<p class="lp lsubline" aria-live="polite">' + (v !== 'idle' || done ? esc(line.intro) : '') + '</p></div>';
+      '<p class="lp lsubline' + (TextMode.on() ? '' : ' short') + '" aria-live="polite">' + (TextMode.on() ? esc(line.intro) : '') + '</p></div>';
     h += '<div class="grow"></div>';
     if (done) {
       h += '<div class="lcard' + fadeOnce('card-' + id) + '"><div class="lsong"><div class="lsongic">' + ICON.note + '</div><div><div class="lsongt">' + esc(song.title) + '</div><div class="lsongs">' + esc(song.artist) + ' · ' + esc(song.kind) + '</div></div></div>' +
@@ -435,7 +436,7 @@ var L = (function () {
         var st = v === 'speaking' ? 'speaking' : v === 'loading' ? 'loading' : done ? 'heard' : 'idle';
     h += '<div class="irow lsongrow"><button type="button" class="lnote ismall" data-act="l-speak" data-state="' + st + '" aria-label="' + (st === 'speaking' || st === 'loading' ? 'Stop Cady' : 'Hear Cady again') + '">' +
           '<svg aria-hidden="true" viewBox="80 20 140 140">' + CADY + '</svg></button>' +
-          '<p class="lp lsubline" aria-live="polite">' + (v !== 'idle' || done ? esc(c.earV2.intro) : '') + '</p></div>';
+          '<p class="lp lsubline' + (TextMode.on() ? '' : ' short') + '" aria-live="polite">' + (TextMode.on() ? esc(c.earV2.intro) : '') + '</p></div>';
             if (!done) { return h + '<div class="grow"></div>' + bottomHtml('Continue', false, null, true, '<button type="button" class="llink lskip" data-act="l-skip">Skip the ear training</button>'); }
       }
       waitVoice = false;
@@ -559,7 +560,7 @@ var L = (function () {
     var compact = p.ball && st === 'heard'; // with the ball, Cady shrinks once she's said her piece
     h += '<div class="irow lsongrow' + (compact ? ' lcompact' : '') + '"><button type="button" class="lnote ismall" data-act="l-speak" data-state="' + st + '" aria-label="' + (st === 'speaking' || st === 'loading' ? 'Stop Cady' : 'Hear Cady again') + '">' +
       '<svg aria-hidden="true" viewBox="80 20 140 140">' + CADY + '</svg></button>' +
-      '<p class="lp lsubline' + (done ? ' short' : '') + '" aria-live="polite">' + (compact ? p.reminderShort : done ? p.reminder : v !== 'idle' ? esc(p.intro) : '') + '</p></div>';
+      '<p class="lp lsubline' + (done || !TextMode.on() ? ' short' : '') + '" aria-live="polite">' + (compact ? p.reminderShort : done ? p.reminder : '') + '</p></div>';
     if (!done) {
       return h + '<div class="grow"></div>' + bottomHtml('I played it', false);
     }
