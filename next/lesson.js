@@ -85,7 +85,8 @@ CONTENT.chapters['1a'].play2 = {
   // New design (Nov 25, 2026): Cady sets up the exercise, then a short reminder replaces her line on screen.
   voice: 'voice-1a-play-v2.mp3',
   intro: 'Your turn! In this groove, the chord stays home the whole time. But your melody doesn\'t have to! Make up a little tune, one note at a time. Skip the black keys, and when the groove stops, end on C. Hear how it lands home?',
-  reminder: 'Make up a little tune on the white keys. Follow the ball, and when it lands on the house, play <b class="iaccent">C</b>!'
+  reminder: 'Make up a little tune on the white keys. Follow the ball, and when it lands on the house, play <b class="iaccent">C</b>!',
+  reminderShort: 'Make up a tune, follow the ball, and land on <b class="iaccent">C</b>!' // with the ball: Cady shrinks once she's done, to fit one screen
 };
 
 var L = (function () {
@@ -372,7 +373,8 @@ var L = (function () {
     var st = v === 'speaking' ? 'speaking' : v === 'loading' ? 'loading' : done ? 'heard' : 'idle';
     var label = st === 'speaking' || st === 'loading' ? 'Stop Cady' : st === 'heard' ? 'Hear Cady again' : 'Tap Cady to listen';
     var h = stepLabel(id) + '<h1 class="lh">' + esc(line.headline) + '</h1>';
-    h += '<div class="irow lsongrow"><button type="button" class="lnote ismall" data-act="l-speak" data-state="' + st + '" aria-label="' + label + '">' +
+    var compact = p.ball && st === 'heard'; // with the ball, Cady shrinks once she's said her piece
+    h += '<div class="irow lsongrow' + (compact ? ' lcompact' : '') + '"><button type="button" class="lnote ismall" data-act="l-speak" data-state="' + st + '" aria-label="' + label + '">' +
       '<svg aria-hidden="true" viewBox="80 20 140 140">' + CADY + '</svg></button>' +
       '<p class="lp lsubline" aria-live="polite">' + (v !== 'idle' || done ? esc(line.intro) : '') + '</p></div>';
     h += '<div class="llinkslot">' + (done ? '' : '<button type="button" class="llink" data-act="l-read">Can’t play sound? Read it instead</button>') + '</div>';
@@ -436,7 +438,8 @@ var L = (function () {
       // Once she's done, the game takes her place: every round then has the same layout, and nothing jumps while playing.
       if (talk) {
         var st = v === 'speaking' ? 'speaking' : v === 'loading' ? 'loading' : done ? 'heard' : 'idle';
-        h += '<div class="irow lsongrow"><button type="button" class="lnote ismall" data-act="l-speak" data-state="' + st + '" aria-label="' + (st === 'speaking' || st === 'loading' ? 'Stop Cady' : 'Hear Cady again') + '">' +
+        var compact = p.ball && st === 'heard'; // with the ball, Cady shrinks once she's said her piece
+    h += '<div class="irow lsongrow' + (compact ? ' lcompact' : '') + '"><button type="button" class="lnote ismall" data-act="l-speak" data-state="' + st + '" aria-label="' + (st === 'speaking' || st === 'loading' ? 'Stop Cady' : 'Hear Cady again') + '">' +
           '<svg aria-hidden="true" viewBox="80 20 140 140">' + CADY + '</svg></button>' +
           '<p class="lp lsubline" aria-live="polite">' + (v !== 'idle' || done ? esc(c.earV2.intro) : '') + '</p></div>';
         h += '<div class="llinkslot">' + (done ? '' : '<button type="button" class="llink" data-act="l-read">Can’t play sound? Read it instead</button>') + '</div>';
@@ -503,7 +506,7 @@ var L = (function () {
     var xs = ballXs(n), a = xs[i], b = xs[Math.min(i + 1, n - 1)], R = BALL.R;
     var onStone = BALL.GROUND - R, onHouse = BALL.GROUND - 42 - R + 2; // the final landing is on the roof's peak
     var base = i >= n - 1 ? onHouse : i === n - 2 ? onStone + (onHouse - onStone) * f : onStone;
-    var h = i >= n - 1 ? 0 : 4 * f * (1 - f) * 52, x = a + (b - a) * f, cy = base - h;
+    var h = i >= n - 1 ? 0 : 4 * f * (1 - f) * 40, x = a + (b - a) * f, cy = base - h;
     var sq = i < n - 1 && (f < 0.07 || f > 0.93) ? 0.8 : 1; // a little squash on each touchdown
     return { x: x, cy: cy, h: h, sq: sq, xs: xs };
   }
@@ -511,7 +514,7 @@ var L = (function () {
     var lastBar = n - BALL.BAR;
     if (s.ball === 'landed') { return { t: at.e > n + 1 ? 'Home!' : 'Now: C!', go: true }; }
     if (s.ball !== 'running') { return { t: 'Follow the ball: one hop per beat', go: false }; }
-    if (at.i >= lastBar) { return { t: 'Get ready to land on C…', go: true }; }
+    if (at.i >= lastBar) { return { t: 'Get ready: ' + (n - 1 - at.i), go: true }; } // 3, 2, 1
     if (at.i >= lastBar - 1) { return { t: 'Last bar coming up', go: true }; }
     return { t: 'Bar ' + (Math.floor(at.i / BALL.BAR) + 1) + ' of ' + Math.ceil(n / BALL.BAR), go: false };
   }
@@ -524,11 +527,10 @@ var L = (function () {
     h += '<rect x="' + (hx - 17) + '" y="' + (G - 22) + '" width="34" height="31" rx="3" fill="#F4F1EA"></rect>' +
       '<path d="M' + (hx - 24) + ' ' + (G - 20) + ' L' + hx + ' ' + (G - 42) + ' L' + (hx + 24) + ' ' + (G - 20) + ' Z" fill="#6AD1C7"></path>' +
       '<text x="' + hx + '" y="' + (G + 3) + '" text-anchor="middle" class="lhouse">C</text>' +
-      '<text id="lball-count" class="lcount" x="0" y="34" text-anchor="middle" opacity="0"></text>' +
       '<ellipse id="lball-shadow" cx="' + g.x + '" cy="' + (G + 4) + '" rx="9" ry="2.5" fill="#000" opacity="' + (at.i >= n - 1 ? 0 : 0.35) + '"></ellipse>' +
       '<circle id="lball" cx="' + g.x + '" cy="' + g.cy + '" r="' + BALL.R + '" fill="#F5B841"></circle>';
     var txt = ballText(n, at);
-    return '<div class="lroad"><svg viewBox="0 0 600 150" role="img" aria-label="A road of stepping stones, one per beat, ending at a house marked C">' + h + '</svg></div>' +
+    return '<div class="lroad"><svg viewBox="0 58 600 80" role="img" aria-label="A road of stepping stones, one per beat, ending at a house marked C">' + h + '</svg></div>' +
       '<p class="lroadst' + (txt.go ? ' go' : '') + '" id="lball-status" aria-live="polite">' + esc(txt.t) + '</p>';
   }
   // Moves the ball every frame while the groove plays; stops itself when the screen changes or the groove is stopped.
@@ -547,11 +549,6 @@ var L = (function () {
       if (sh) { sh.setAttribute('cx', g.x); sh.setAttribute('rx', Math.max(3, 9 - g.h / 7)); sh.setAttribute('opacity', at.i >= n - 1 ? 0 : 0.35); }
       var lastBar = n - BALL.BAR, lit = s.ball === 'landed' || at.i >= lastBar - 1;
       document.querySelectorAll('.lstone').forEach(function (r) { r.classList.toggle('on', lit && Number(r.getAttribute('data-i')) >= lastBar); });
-      var cnt = document.getElementById('lball-count');
-      if (cnt) {
-        var show = s.ball === 'running' && at.i >= lastBar && at.i < n - 1;
-        cnt.textContent = show ? String(n - 1 - at.i) : ''; cnt.setAttribute('x', g.x); cnt.setAttribute('opacity', show ? 1 - at.f * 0.7 : 0);
-      }
       var st = document.getElementById('lball-status'), txt = ballText(n, ballAt(n));
       if (st && st.textContent !== txt.t) { st.textContent = txt.t; st.classList.toggle('go', txt.go); }
     }
@@ -566,17 +563,20 @@ var L = (function () {
     var st = v === 'speaking' ? 'speaking' : v === 'loading' ? 'loading' : done ? 'heard' : 'idle';
     var h = stepLabel('play') + '<h1 class="lh">' + esc(p.title) + '</h1>';
     // While she talks, her full line; once she's done, a short reminder (the tips) takes its place.
-    h += '<div class="irow lsongrow"><button type="button" class="lnote ismall" data-act="l-speak" data-state="' + st + '" aria-label="' + (st === 'speaking' || st === 'loading' ? 'Stop Cady' : 'Hear Cady again') + '">' +
+    var compact = p.ball && st === 'heard'; // with the ball, Cady shrinks once she's said her piece
+    h += '<div class="irow lsongrow' + (compact ? ' lcompact' : '') + '"><button type="button" class="lnote ismall" data-act="l-speak" data-state="' + st + '" aria-label="' + (st === 'speaking' || st === 'loading' ? 'Stop Cady' : 'Hear Cady again') + '">' +
       '<svg aria-hidden="true" viewBox="80 20 140 140">' + CADY + '</svg></button>' +
-      '<p class="lp lsubline' + (done ? ' short' : '') + '" aria-live="polite">' + (done ? p.reminder : v !== 'idle' ? esc(p.intro) : '') + '</p></div>';
+      '<p class="lp lsubline' + (done ? ' short' : '') + '" aria-live="polite">' + (compact ? p.reminderShort : done ? p.reminder : v !== 'idle' ? esc(p.intro) : '') + '</p></div>';
     if (!done) {
       h += '<div class="llinkslot"><button type="button" class="llink" data-act="l-read">Can’t play sound? Read it instead</button></div>';
       return h + '<div class="grow"></div>' + bottomHtml('I played it', false);
     }
     var kb = keyboardHtml();
     if (p.ball && s.ball === 'landed') { kb = kb.replace('data-note="60"', 'data-note="60" data-land="1"'); } // the ball landed: play C!
-    h += '<div class="grow"></div>' + (p.ball ? roadHtml() : '') + kb.replace('<div class="kb">', '<div class="lend" aria-hidden="true"><span>End here</span></div><div class="kb">');
-    h += '<p class="lsmall">' + (hasPiano() ? 'Play on your piano, or on these keys.' : 'Play on these keys.') + '</p>';
+    kb = kb.replace('<div class="kb">', '<div class="lend" aria-hidden="true"><span>End here</span></div><div class="kb">');
+    // With the ball, the road and the keys sit together in one block (tighter spacing), so the screen fits a phone.
+    h += '<div class="grow"></div>' + (p.ball ? '<div class="lplay">' + roadHtml() + kb + '</div>' : kb);
+    if (!p.ball || hasPiano()) { h += '<p class="lsmall">' + (hasPiano() ? 'Play on your piano, or on these keys.' : 'Play on these keys.') + '</p>'; } // with the ball, the reminder already says it
     h += s.groove === 'play'
       ? '<button type="button" class="btn ready lgroove" data-act="l-groove" data-i="play">' + ICON.stop + 'Stop</button>'
       : '<button type="button" class="btn lgroove' + (s.playGroove ? ' ready' : ' primary') + '" data-act="l-groove" data-i="play">' + (s.playGroove ? ICON.again + 'Play the groove again' : ICON.play + 'Start the groove') + '</button>';

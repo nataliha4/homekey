@@ -332,7 +332,14 @@ h1.lh { font-size: 28px; line-height: 1.2; }
 .lstone.first { fill: #3D4E6B; }
 .lstone.on { fill: var(--accent); }
 .lhouse { font-family: Outfit, sans-serif; font-weight: 700; font-size: 20px; fill: #1A1300; }
-.lcount { font-family: Outfit, sans-serif; font-weight: 700; font-size: 34px; fill: var(--accent); }
+/* With the ball, Cady shrinks once she's said her piece, so the Play screen fits one phone screen */
+.lsongrow.lcompact { margin-top: 0; align-items: center; }
+.lsongrow.lcompact .lnote.ismall { width: 60px; }
+.lsongrow.lcompact .lp { padding-top: 0; }
+.lplay { display: flex; flex-direction: column; gap: 4px; }
+.lplay .kb-caption { display: none; } /* the road already says what's happening */
+.lplay .lroadst { margin-bottom: 8px; }
+@media (max-height: 720px) { .lesson:has(.lplay) { gap: 10px; } .lplay .kb { height: 116px; } .lplay .lend { height: 26px; } }
 .lroadst { margin: 0 0 4px; min-height: 26px; text-align: center; font-family: Outfit, sans-serif; font-weight: 600; font-size: 17px; color: var(--muted); }
 .lroadst.go { color: var(--accent); }
 .wk[data-land] { background: var(--accent); animation: lland 0.9s ease-in-out 3; }
@@ -456,8 +463,8 @@ h1.lh { font-size: 28px; line-height: 1.2; }
   </button>
   <main id="view" class="stack" style="gap: 20px"></main>
 </div>
-<script src="app.js?v=2026-12-25c"></script>
-<script src="lesson.js?v=2026-12-25c"></script>
-<script src="intro.js?v=2026-12-25c"></script>
+<script src="app.js?v=2026-12-25d"></script>
+<script src="lesson.js?v=2026-12-25d"></script>
+<script src="intro.js?v=2026-12-25d"></script>
 </body>
 </html>
