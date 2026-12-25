@@ -9,8 +9,8 @@ var Intro = (function () {
   var SCREENS = [
     { id: 'hello', title: 'Meet Cady', voice: 'voice-intro-1-hello.mp3',
       words: 'Hi! I\'m Cady, your music guide. Whenever you see the play sign in my bubble, tap me and I\'ll tell you something.' },
-    { id: 'sound', title: 'Can you hear me?', voice: 'voice-intro-2-sound.mp3',
-      words: 'First, let\'s make sure you can hear me. Tap any key on the piano.',
+    { id: 'sound', title: 'Can we hear each other?', voice: 'voice-intro-2-sound.mp3',
+      words: 'First, let\'s make sure we can hear each other. Tap any key on the piano.',
       after: { voice: 'voice-intro-2-sound-ok.mp3', words: 'Lovely! Your sound works.' } },
     { id: 'how', title: 'One small idea per chapter', voice: 'voice-intro-3-how.mp3',
       words: 'Every chapter teaches one small idea, in five short steps. I explain it, you hear it in real songs, you train your ear, then you play it yourself. And we wrap up together.',
