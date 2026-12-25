@@ -319,7 +319,8 @@ var L = (function () {
   var STEP_LABEL = [['\uD83D\uDCA1', 'Idea'], ['\uD83C\uDFB5', 'Songs'], ['\uD83D\uDC42', 'Ear training'], ['\uD83C\uDFB9', 'Play'], ['\uD83D\uDCCC', 'Recap']];
   function stepLabel(name) {
     var x = STEP_LABEL[stepOf(name)];
-    return '<div class="eyebrow lstep"><span aria-hidden="true">' + x[0] + '</span>' + x[1] + '</div>';
+    // The lesson number comes first (Dec 25, 2026), so you always know which lesson you're in: "🎵 1B · SONGS".
+    return '<div class="eyebrow lstep"><span aria-hidden="true">' + x[0] + '</span>' + esc(s.id) + ' · ' + x[1] + '</div>';
   }
   function ideaHtml() {
     var c = ch(), shown = textShown('idea'), v = s.voice;
