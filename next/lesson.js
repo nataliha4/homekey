@@ -298,7 +298,7 @@ var L = (function () {
     '<path class="nsmile" d="M152 126 Q161 133 171 123" fill="none" stroke="#1A1300" stroke-width="2.4" stroke-linecap="round"></path><ellipse class="nmouth" cx="161" cy="127" rx="5.5" ry="4.5" fill="#1A1300" transform="rotate(-18 161 127)"></ellipse>' +
     '<path d="M150 139 L141 150 L133 150" fill="none" stroke="#F5B841" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path><path d="M168 139 L162 151 L154 151" fill="none" stroke="#F5B841" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path>' +
     '<path class="nbub" d="M96 28 H136 Q146 28 146 38 V52 Q146 62 136 62 H124 L138 78 L112 62 H96 Q86 62 86 52 V38 Q86 28 96 28 Z"></path>' +
-    '<g class="ndots"><circle cx="102" cy="45" r="4.2"></circle><circle cx="116" cy="45" r="4.2"></circle><circle cx="130" cy="45" r="4.2"></circle></g>' +
+    '<g class="ndots"><path d="M110.5 36.5 L125 45 L110.5 53.5 Z" stroke-width="3" stroke-linejoin="round"></path></g>' +
     '<g class="nbars"><rect x="100" y="41" width="4" height="8" rx="2"></rect><rect x="108" y="35" width="4" height="20" rx="2"></rect><rect x="116" y="38" width="4" height="14" rx="2"></rect><rect x="124" y="42" width="4" height="6" rx="2"></rect></g>' +
     '<path class="nagain" d="M109 45 A7 7 0 1 0 111.5 39.6 M109 36 V40.5 H113.5" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></g>';
   var NOTE_SCENE = COUCH + CADY;

@@ -373,6 +373,7 @@ body.volon { padding-top: 60px; } /* keep ✕ and the steps visible under the sl
 .lnote svg { display: block; width: 100%; height: auto; overflow: visible; }
 .lnote .nbub { fill: var(--accent); }
 .lnote .ndots circle, .lnote .nbars rect { fill: var(--accent-ink); }
+.lnote .ndots path { fill: var(--accent-ink); stroke: var(--accent-ink); transform-box: fill-box; transform-origin: center; }
 .lnote .nagain { stroke: var(--accent); }
 .lnote .nbars, .lnote .nagain, .lnote .nmouth { display: none; }
 .lnote[data-state="idle"] .nsmile, .lnote[data-state="loading"] .nsmile, .lnote[data-state="speaking"] .nsmile { display: none; }
@@ -414,6 +415,8 @@ body.volon { padding-top: 60px; } /* keep ✕ and the steps visible under the sl
   .lnote[data-state="idle"] .nbody { animation: bob 2.2s ease-in-out infinite; }
   .lnote[data-state="idle"] .nmouth { animation: mutter 2.6s ease-in-out infinite; }
   .lnote[data-state="idle"] .ndots circle, .lnote[data-state="loading"] .ndots circle { animation: dots 1.4s ease-in-out infinite; }
+  .lnote[data-state="idle"] .ndots path, .lnote[data-state="loading"] .ndots path { animation: playpulse 1.6s ease-in-out infinite; }
+  @keyframes playpulse { 50% { transform: scale(1.18); } }
   .lnote .ndots circle:nth-child(2) { animation-delay: 0.2s; }
   .lnote .ndots circle:nth-child(3) { animation-delay: 0.4s; }
   .lnote[data-state="speaking"] .nmouth { animation: chat 0.32s ease-in-out infinite; }
@@ -474,8 +477,8 @@ body.volon { padding-top: 60px; } /* keep ✕ and the steps visible under the sl
   </button>
   <main id="view" class="stack" style="gap: 20px"></main>
 </div>
-<script src="app.js?v=2026-12-25h"></script>
-<script src="lesson.js?v=2026-12-25h"></script>
-<script src="intro.js?v=2026-12-25h"></script>
+<script src="app.js?v=2026-12-25i"></script>
+<script src="lesson.js?v=2026-12-25i"></script>
+<script src="intro.js?v=2026-12-25i"></script>
 </body>
 </html>
