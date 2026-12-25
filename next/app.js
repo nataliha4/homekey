@@ -823,7 +823,7 @@ function light(notes, caption) {
 }
 
 /* Which build is running: shown at the bottom of the path; keep it equal to the ?v= in index.html. */
-var APP_VERSION = '2026-12-25i';
+var APP_VERSION = '2026-12-25j';
 /* Text mode (Dec 25, 2026): one setting, on the Path (and offered at the intro's sound check), replaces the
    "Can't play sound? Read it instead" link that used to sit on every screen. When on, Cady stays quiet and her
    words show right away; tapping her still plays her line. localStorage homekey.textMode; Reset progress clears it. */

@@ -327,7 +327,7 @@ var L = (function () {
     var h = stepLabel('idea') + '<h1 class="lh">' + esc(c.headlineV2 || c.headline) + '</h1>';
     h += '<div class="lstage"><button type="button" class="lnote" data-act="l-speak" data-state="' + st + '" aria-label="' + label + '">' +
       '<svg aria-hidden="true" viewBox="30 10 260 190">' + (c.mood === 'sad' ? SAD_SCENE : NOTE_SCENE) + '</svg></button>' +
-      '<div class="lhint">' + (st === 'idle' ? 'Tap Cady' : '') + '</div></div>'; // shown every time she waits, as in the intro
+      '<div class="lhint"></div></div>'; // no "Tap Cady" words since Dec 25, 2026: the play icon in her bubble says it (the slot keeps its height)
     h += '<div class="lsubs' + (shown ? fadeOnce('subs-idea') : '') + '" aria-live="polite">' + (shown ? (c.explainV2 || c.explain).map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') : '') + '</div>';
     return h + bottomHtml('Continue', canContinue('idea'));
   }

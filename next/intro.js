@@ -115,7 +115,7 @@ var Intro = (function () {
     var st = cadyState('hello'), label = st === 'idle' ? 'Tap Cady to listen' : st === 'heard' ? 'Hear Cady again' : 'Stop Cady';
     return '<div class="lstage"><button type="button" class="lnote" data-act="i-speak" data-state="' + st + '" aria-label="' + label + '">' +
       '<svg aria-hidden="true" viewBox="30 10 260 190">' + L.scene + '</svg></button>' +
-      '<div class="lhint">' + (st === 'idle' ? 'Tap Cady' : '') + '</div></div>';
+      '<div class="lhint"></div></div>'; // no "Tap Cady" words since Dec 25, 2026: the play icon in her bubble says it (the slot keeps its height)
   }
   function smallCady(text) {
     var sc = cur(), key = sc.after && s.answered[sc.id] ? sc.id + '-ok' : sc.id;
