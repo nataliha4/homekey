@@ -129,7 +129,7 @@ var Voice = (function () {
         if (synth) { self.speak(text, onStart, onDone); } else { onDone(); }
       };
       try {
-        clip = new Audio(url);
+        clip = new Audio('../' + url); // archived in v1/: the recordings stay in the main folder
         clip.onplaying = function () { if (mine === token) { onStart(); } };
         clip.onended = function () { if (mine === token) { clip = null; onDone(); } };
         clip.onerror = fallback;

@@ -2,7 +2,7 @@
 
 HomeKey is a small web app that teaches music harmony by ear, built by Natalie (product owner, software background) with her piano teacher Troy (content and teaching). GitHub Pages deploys `main`.
 
-**All work happens in HomeKey v2, in the `next/` folder** (https://nataliha4.github.io/homekey/next/). The main app in the root folder (https://nataliha4.github.io/homekey/, the link testers have) is **v1, frozen since Nov 19, 2026: do not change its files**. Only its recordings are shared: v2 reads them with `../`. When Natalie decides, v2 will replace v1.
+**All work happens in HomeKey v2, in the `next/` folder** (https://nataliha4.github.io/homekey/next/). Since Dec 25, 2026 the main link (https://nataliha4.github.io/homekey/, the link testers have) forwards to v2: the root `index.html` is only a redirect to `next/`. The old app, **v1, is archived in `v1/`** (https://nataliha4.github.io/homekey/v1/), frozen: do not change its files. The recordings stay in the root folder; v2 and v1 read them with `../`. Both versions share localStorage, so progress carries over.
 
 ## Key documents (Claude Docs, readable with the Docs tools)
 
@@ -21,12 +21,12 @@ Read the backlog before starting work. When an item is done, move it to the Done
 - Recordings are stand-ins and will all be re-recorded. Change texts freely; just list which recordings no longer match.
 - Anything we decide to park for later goes into the backlog right away, with what was decided.
 
-## Code (v1, frozen; v2 is built on the same structure)
+## Code (v1, archived in `v1/`; v2 is built on the same structure)
 
-- `index.html`: page skeleton and all CSS (single dark theme: background #0F1724, accent yellow #F5B841, teal #6AD1C7; fonts Outfit and DM Sans).
-- `app.js`: everything else, in this order: Sound (Web Audio synth), Progress (localStorage `homekey.progress.v2`: finished chapters and the furthest step reached per chapter), Voice (recorded mp3 with the browser's speech voice as fallback), Spotify (embedded player via the Spotify iFrame API, only on the hosted site; plain links elsewhere), chord constants, `CONTENT` (sections and chapters), then rendering and the click handler.
-- `voice-<chapter>[-step].mp3`: recorded voice for the character, per chapter and step (1a and 1b are complete).
-- No build step, no dependencies. Check syntax with `node --check app.js`.
+- `v1/index.html`: page skeleton and all CSS (single dark theme: background #0F1724, accent yellow #F5B841, teal #6AD1C7; fonts Outfit and DM Sans).
+- `v1/app.js`: everything else, in this order: Sound (Web Audio synth), Progress (localStorage `homekey.progress.v2`: finished chapters and the furthest step reached per chapter), Voice (recorded mp3 with the browser's speech voice as fallback), Spotify (embedded player via the Spotify iFrame API, only on the hosted site; plain links elsewhere), chord constants, `CONTENT` (sections and chapters), then rendering and the click handler.
+- `voice-<chapter>[-step].mp3` (root folder): recorded voice for the character, per chapter and step (1a and 1b are complete).
+- No build step, no dependencies. Check syntax with `node --check v1/app.js`. In the archive, voice files load with a `../` prefix.
 
 ## HomeKey v2 (`next/`): where all work happens
 
@@ -42,7 +42,7 @@ Read the backlog before starting work. When an item is done, move it to the Done
 - 1a Recap (Nov 26, 2026): Cady (cheering) starts by herself and reads the three points (`recap2` in `next/lesson.js`, `next/voice-1a-recap-v2.mp3`); each point lights up while she says it, timed by `cues` (measure again if re-recorded). "Next: 1b" turns yellow once she's done or stopped.
 - New lesson design (backlog #5): only chapter 1a uses it (`NEW_LESSON` in `next/lesson.js`); chapters 1b to 1f still open in the old design inside v2. Natalie approved 1a on Nov 26, 2026 (#5 and the intro #19 moved to Done); 1b is next, chapter by chapter.
 - 1b in v2 (started Nov 26, 2026), now titled "Happy home, sad home": happy/sad everywhere (backlog #4). It opens in the new lesson design (`NEW_LESSON['1b']`), set up in the 1b block of `next/lesson.js`. Done: the Idea screen (headline "Home can feel sad, too.", a melancholic Cady under a moon, `next/voice-1b-idea-v2.mp3`). Done: "Hear happy, then sad" (C major, then E steps down to E♭: dashed outline on E, glow on E♭, "One note down" tag, and an orange pointing hand that slides from E to E♭ twice; `demoV2.move`, `pointer: 'hand'` (an arrow version is kept as `'arrow'`)). Songs (Nov 26, 2026): every lesson gets at least three songs (Natalie). Song 2 is Get Up, Stand Up (Bob Marley & The Wailers) in the new song design (`b.songsV2[1]`, line `next/voice-1b-song2-v2.mp3`, `startAt: 9` to skip the bass moving in the first bars); song 1, Carol of the Bells, is in the same design (`b.songsV2[0]`, `next/voice-1b-song1-v2.mp3`, "Let's hear a sad home in real songs!..."); song 3 is A l'écoute du moro (Constantinople, Ablaye Cissoko; only its first minute stays on a sad home, Cady says "Listen to the first part" (about a minute)), line `next/voice-1b-song3-v2.mp3`. Interim, to redo screen by screen: ear training (old pill recording mentions "bright or dark"), Play (old text, no voice), Recap (old recording).
-- The test copy is called "HomeKey v2" and installs as its own app (backlog #2): `next/manifest.webmanifest` and `next/icons/` (icon E from the design canvas: yellow roof over the H and K tiles, on navy). The main app has no manifest yet.
+- v2 installs as an app named "HomeKey" ("HomeKey v2" until Dec 25, 2026; backlog #2): `next/manifest.webmanifest` and `next/icons/` (icon E from the design canvas: yellow roof over the H and K tiles, on navy). Its scope is `next/`. "Share HomeKey" shares the main link, which forwards to v2.
 - Recordings stay in the main folder; the test copy reads them with `../`. Exception: v2-only recordings live in `next/` (`voiceV2` in `next/lesson.js`), starting with `next/voice-1a-idea-v2.mp3`, the ElevenLabs voice for the 1a Idea (backlog #13). Generated audio only needs trimming and loudness matching, not the noise filter below. Loudness target for v2 voice lines: about -21 LUFS (lowered from -16 on Nov 26, 2026, to sit level with the keyboard chords, which measure about -21; iPhones ignore volume set in code, so the files themselves carry the level). Measure with `ffmpeg -i f.mp3 -af ebur128 -f null -` and adjust with `volume=<dB>`. 1a Play (Nov 25, 2026): Cady starts by herself and sets up the exercise (`next/voice-1a-play-v2.mp3`, `play2` in `next/lesson.js`); once she's done, a short reminder replaces her line and the keyboard ("End here" over C), groove button and "I played it" appear. The line under the keys follows the intro's piano answer (`homekey.hasPiano`).
 
 ## Old lesson design (v1, and chapters 1b to 1f in v2)

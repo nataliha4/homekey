@@ -793,9 +793,9 @@ function light(notes, caption) {
 }
 
 /* Which build is running: shown at the bottom of the path; keep it equal to the ?v= in index.html. */
-var APP_VERSION = '2026-11-27a';
+var APP_VERSION = '2026-12-25a';
 /* "Share HomeKey": the phone's own share menu with just the link; where there is none (most desktops), copy the link. */
-var SHARE_URL = 'https://nataliha4.github.io/homekey/next/';
+var SHARE_URL = 'https://nataliha4.github.io/homekey/';
 function shareLink(btn) {
   if (navigator.share) { navigator.share({ url: SHARE_URL }).catch(function () {}); return; }
   var done = function (msg) { btn.textContent = msg; setTimeout(function () { btn.textContent = 'Share HomeKey'; }, 2000); };

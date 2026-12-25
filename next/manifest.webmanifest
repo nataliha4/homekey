@@ -1,6 +1,6 @@
 {
-  "name": "HomeKey v2",
-  "short_name": "HomeKey v2",
+  "name": "HomeKey",
+  "short_name": "HomeKey",
   "description": "Understand music harmony by ear, and play the songs you love.",
   "id": "./",
   "start_url": "./",

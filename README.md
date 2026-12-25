@@ -8,14 +8,15 @@ Section 1, "Home Sweet Home": chapters 1a to 1f are built (home, bright and dark
 
 ## Files
 
-- `index.html`: the page and its styles
-- `app.js`: sound (Web Audio synth), progress (saved in the browser), voice, Spotify player, lesson content, and screens
-- `voice-*.mp3`: the character's recorded voice, per chapter and step
+- `next/`: HomeKey v2, the current app (`index.html`, `app.js`, `lesson.js`, `intro.js`)
+- `index.html`: forwards the main link to `next/`
+- `v1/`: the first version, archived
+- `voice-*.mp3`: the character's recorded voice, per chapter and step, shared by both versions
 - `CLAUDE.md`: working notes for Claude sessions
 
 ## Run it
 
-Open `index.html` in a browser. No build step and no dependencies.
+Open `next/index.html` in a browser, or https://nataliha4.github.io/homekey/. No build step and no dependencies.
 
 ## Notes
 
