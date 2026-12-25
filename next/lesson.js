@@ -205,7 +205,9 @@ var L = (function () {
   }
 
   /* ---------- Moving through the screens ---------- */
-  function start(id) {
+  // opts.cadyStarts: reached by tapping on from the previous lesson or the intro, so Cady starts the Idea by herself.
+  // From the path she waits for a tap (the user may have opened it just to look, somewhere they can't play sound).
+  function start(id, opts) {
     stopAll();
     s = { id: id, i: 0, voice: 'idle', heard: {}, read: {}, demoPlayed: false, songs: {}, groove: null, spotOpen: null,
       round: 1, results: [], q: null, picked: null, asked: false, listening: false, playGroove: false };
@@ -215,6 +217,7 @@ var L = (function () {
     state.chapter = id; state.lit = []; state.caption = '';
     go('lesson');
     render();
+    if (opts && opts.cadyStarts && voiceFor('idea')) { speak(); }
   }
   function goTo(i, back) {
     stopAll();
@@ -621,7 +624,7 @@ var L = (function () {
     else if (act === 'l-skip') { goTo(s.list.indexOf('play')); }
     else if (act === 'l-again') { start(s.id); }
     else if (act === 'l-nextch' && name === 'recap' && ch().recap2 && !(s.heard.recap || s.read.recap)) { return; }
-    else if (act === 'l-nextch') { var nx = nextChapter(); s = null; if (nx) { startChapter(nx.id); } }
+    else if (act === 'l-nextch') { var nx = nextChapter(); s = null; if (nx) { startChapter(nx.id, { cadyStarts: true }); } }
   }
 
   return { scene: NOTE_SCENE, cady: CADY, start: start, html: html, click: click, onStop: onStop, onHush: onHush, refresh: refresh, active: function () { return !!s; }, debug: function () { return s; } };

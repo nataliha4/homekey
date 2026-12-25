@@ -180,7 +180,7 @@ var Intro = (function () {
     if (act === 'i-close') { stopAll(); clearTimers(); s = null; go('path'); render(); }
     else if (act === 'i-speak') { tapCady(); }
     else if (act === 'i-skip') {
-      if (s.i < SCREENS.length - 1) { goTo(s.i + 1); } else { stopAll(); clearTimers(); setDone(true); s = null; startChapter('1a'); }
+      if (s.i < SCREENS.length - 1) { goTo(s.i + 1); } else { stopAll(); clearTimers(); setDone(true); s = null; startChapter('1a', { cadyStarts: true }); }
     }
     else if (act === 'i-back') { if (s.i > 0) { goTo(s.i - 1, true); } } // no auto-voice: tap Cady to hear her again
     else if (act === 'i-read') { s.read = true; refresh(); }
@@ -191,7 +191,7 @@ var Intro = (function () {
       try { localStorage.setItem(PIANO_KEY, s.piano); } catch (e) {}
       if (first) { say(cur().after, 'piano-ok'); } else { refresh(); }
     }
-    else if (act === 'i-finish' && canContinue()) { stopAll(); clearTimers(); setDone(true); s = null; startChapter('1a'); }
+    else if (act === 'i-finish' && canContinue()) { stopAll(); clearTimers(); setDone(true); s = null; startChapter('1a', { cadyStarts: true }); }
   }
 
   // True while Cady says "Lovely! Your sound works.": more key taps play their notes but don't cut her off.

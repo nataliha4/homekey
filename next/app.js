@@ -793,7 +793,7 @@ function light(notes, caption) {
 }
 
 /* Which build is running: shown at the bottom of the path; keep it equal to the ?v= in index.html. */
-var APP_VERSION = '2026-12-25a';
+var APP_VERSION = '2026-12-25b';
 /* "Share HomeKey": the phone's own share menu with just the link; where there is none (most desktops), copy the link. */
 var SHARE_URL = 'https://nataliha4.github.io/homekey/';
 function shareLink(btn) {
@@ -1147,8 +1147,8 @@ function go(viewName) {
   try { history.replaceState(null, '', viewName === 'chapter' ? '#' + state.chapter : '#' + viewName); } catch (e) {}
   window.scrollTo(0, 0);
 }
-function startChapter(id) {
-  if (typeof NEW_LESSON !== 'undefined' && NEW_LESSON[id]) { L.start(id); return; }
+function startChapter(id, opts) {
+  if (typeof NEW_LESSON !== 'undefined' && NEW_LESSON[id]) { L.start(id, opts); return; }
   state.chapter = id;
   go('chapter');
   state.step = 0; state.demoPlayed = false; state.nextReady = false; state.voice = 'idle'; state.roundsDone = false; state.heard = {}; state.started = {}; state.freshFinish = false; state.groovePlayed = false; state.demoCount = 0; state.swapped = false; state.songsPlayed = {}; state.songsStarted = {}; state.spotSeen = {}; state.spotOpen = null; clearTimeout(nextTimer); clearTimeout(swapTimer); state.maxStep = Progress.isDone(id) ? 4 : Progress.reached(id); state.round = 1; state.score = 0; state.cur = null; state.picked = null; state.lit = []; state.caption = '';
