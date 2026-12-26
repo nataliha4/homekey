@@ -1,6 +1,6 @@
 /* ---------- Intro: meet Cady (backlog #19) ----------
    A one-minute stop before 1a: five short screens in the same one-action design as the lessons.
-   1 hello (tap Cady), 2 sound check (tap a key), 3 how a chapter works, 4 piano nearby?, 5 off we go.
+   1 hello (tap Cady), 2 sound check (tap a key), 3 how a lesson works, 4 piano nearby?, 5 off we go.
    Cady's lines are ElevenLabs recordings in this folder. Screen 1 waits for a tap on Cady; screens 2 to 5
    are reached by a tap on Continue, so their line starts by itself. Designs: "HomeKey lesson screens",
    row "Meet Cady · intro before 1a". Loaded after lesson.js and reuses its CSS and Cady drawing. */
@@ -12,9 +12,9 @@ var Intro = (function () {
     { id: 'sound', title: 'Can we hear each other?', voice: 'voice-intro-2-sound.mp3',
       words: 'First, let\'s make sure we can hear each other. Tap any key on the piano.',
       after: { voice: 'voice-intro-2-sound-ok.mp3', words: 'Lovely! Your sound works.' } },
-    { id: 'how', title: 'One small idea per chapter', voice: 'voice-intro-3-how.mp3',
-      words: 'Every chapter teaches one small idea, in five short steps. I explain it, you hear it in real songs, you train your ear, then you play it yourself. And we wrap up together.',
-      shown: 'Every chapter teaches one small idea, in five short steps.',
+    { id: 'how', title: 'One small idea per lesson', voice: 'voice-intro-3-how.mp3',
+      words: 'Here\'s how we\'ll learn together. Every lesson teaches one small idea, in five short steps. I explain it, you hear it in real songs, you train your ear, then you play it yourself. And we wrap up together.',
+      shown: 'Every lesson teaches one small idea, in five short steps.',
       // When each step's phrase starts in voice-intro-3-how.mp3, in seconds ("I explain it", "you hear it in real songs", ...).
       // Measured from the pauses in this recording: measure again if the line is re-recorded.
       cues: [4.6, 5.75, 7.7, 8.95, 10.75], cuesEnd: 12.4 },
@@ -22,7 +22,7 @@ var Intro = (function () {
       words: 'Do you have a real piano nearby? A digital one counts too!',
       after: { voice: 'voice-intro-4-piano-ok.mp3', words: 'No problem either way. You can always play on the keys in the app.' } },
     { id: 'ready', title: 'Ready?', voice: 'voice-intro-5-ready.mp3',
-      words: 'Ready? Let\'s start with your first chapter: One chord, home.' }
+      words: 'Ready? Let\'s start with your first lesson: One chord, home.' }
   ];
   var STEPS = [['💡', 'Idea', 'I explain one small idea.'], ['🎵', 'Songs', 'You hear it in real songs.'],
     ['👂', 'Ear training', 'You train your ear.'], ['🎹', 'Play', 'You play it yourself.'], ['📌', 'Recap', 'We wrap up together.']];
@@ -171,8 +171,8 @@ var Intro = (function () {
     }
     h += '<div class="lstage"><button type="button" class="lnote" data-act="i-speak" data-state="' + cadyState('ready') + '" aria-label="Hear Cady again">' +
       '<svg aria-hidden="true" viewBox="30 10 260 190">' + L.scene + '</svg></button></div>';
-    h += '<div class="lsubs">' + (TextMode.on() ? '<p>Let’s start with your first chapter: <b class="iaccent">One chord, home</b>.</p>' : '') + '</div>';
-    return h + bottomHtml('Start chapter 1a', canContinue(), 'i-finish');
+    h += '<div class="lsubs">' + (TextMode.on() ? '<p>Let’s start with your first lesson: <b class="iaccent">One chord, home</b>.</p>' : '') + '</div>';
+    return h + bottomHtml('Start lesson 1a', canContinue(), 'i-finish');
   }
   function html() { return '<div class="lesson intro">' + topHtml() + body() + '</div>'; }
   function refresh() {

@@ -418,7 +418,7 @@ CONTENT.chapters['1a'] = {
       url: 'https://open.spotify.com/track/67m0guhBCj1j9MTVSPus15', spotifyId: '67m0guhBCj1j9MTVSPus15',
       beats: repeat({ notes: [60, 64, 67], bass: 48, caption: 'One chord the whole way: C major' }, 8), beatDur: 0.75 },
     { title: 'Coconut', artist: 'Harry Nilsson', kind: 'Major home',
-      note: 'You may hear one extra, spicy note in this chord. Ignore it for now: we\'ll meet it in chapter 1d.',
+      note: 'You may hear one extra, spicy note in this chord. Ignore it for now: we\'ll meet it in lesson 1d.',
       url: 'https://open.spotify.com/track/4o5GyaeGMgDsrclBsL3au7', spotifyId: '4o5GyaeGMgDsrclBsL3au7',
       beats: repeat({ notes: [60, 64, 67, 70], bass: 48, caption: 'One chord the whole way: C7 (major)' }, 8), beatDur: 0.75 }
   ],
@@ -723,7 +723,7 @@ CONTENT.chapters['1f'] = {
   explain: [
     'So far, every chord in a major home has been a bright one: home, the garden and the door are all major chords.',
     'Now we find a room that sounds dark and quiet: the bedroom. It is a minor chord living inside a major home, and musicians number it vi. It shares two of its three notes with the home chord, which is why it feels close to home, only more wistful.',
-    'This chapter stays in a major home. Minor homes have a room like this too, a bright one, and we will visit it later.'
+    'This lesson stays in a major home. Minor homes have a room like this too, a bright one, and we will visit it later.'
   ],
   demoLabel: 'Hear home, then the bedroom',
   demo: function () { playBeats([C_MAJOR, A_BED, C_MAJOR, A_BED], 1.1, 'block'); },
@@ -823,7 +823,7 @@ function light(notes, caption) {
 }
 
 /* Which build is running: shown at the bottom of the path; keep it equal to the ?v= in index.html. */
-var APP_VERSION = '2026-12-25l';
+var APP_VERSION = '2026-12-26a';
 /* Text mode (Dec 25, 2026): one setting, on the Path (and offered at the intro's sound check), replaces the
    "Can't play sound? Read it instead" link that used to sit on every screen. When on, Cady stays quiet and her
    words show right away; tapping her still plays her line. localStorage homekey.textMode; Reset progress clears it. */
@@ -870,9 +870,9 @@ function pathHtml() {
   var step = 116;
   var trailHeight = (s1.chapters.length - 1) * step + 68 + 28;
   var h = '<div class="stack" style="gap: 8px"><h1>Your path</h1>' +
-    '<div class="muted" style="font-size: 15px">10 sections, ' + CONTENT.totalChapters + ' chapters, one tiny step at a time.</div>' +
+    '<div class="muted" style="font-size: 15px">10 sections, ' + CONTENT.totalChapters + ' lessons, one tiny step at a time.</div>' +
     '<div class="progress" style="margin-top: 6px"><div style="width: ' + pct + '%"></div></div>' +
-    '<div class="small muted" style="font-weight: 700">' + done + ' of ' + CONTENT.totalChapters + ' chapters done</div></div>';
+    '<div class="small muted" style="font-weight: 700">' + done + ' of ' + CONTENT.totalChapters + ' lessons done</div></div>';
 
   if (typeof Intro !== 'undefined') { h += introCardHtml(); }
   h += '<section class="card"><div class="stack" style="gap: 4px"><div class="eyebrow">Section 1</div><h2>' + esc(s1.title) + '</h2>' +
@@ -895,7 +895,7 @@ function pathHtml() {
       ? 'left: 0; right: calc(' + (100 - xs[i]) + '% + 14px); text-align: right; top: ' + (top + 12) + 'px'
       : 'left: calc(' + xs[i] + '% + 82px); right: 0; top: ' + (top + 10) + 'px';
     if (isDone || open) {
-      h += '<button type="button" class="node ' + (isDone ? 'done' : 'current') + (!isDone && i === 0 && typeof Intro !== 'undefined' && !Intro.isDone() ? ' waiting' : '') + '" data-act="open" data-id="' + c.id + '" style="' + pos + '" aria-label="Open chapter ' + c.id + ', ' + esc(c.title) + (isDone ? ', done' : '') + '">' + c.id + (isDone ? DONE_BADGE : '') + '</button>';
+      h += '<button type="button" class="node ' + (isDone ? 'done' : 'current') + (!isDone && i === 0 && typeof Intro !== 'undefined' && !Intro.isDone() ? ' waiting' : '') + '" data-act="open" data-id="' + c.id + '" style="' + pos + '" aria-label="Open lesson ' + c.id + ', ' + esc(c.title) + (isDone ? ', done' : '') + '">' + c.id + (isDone ? DONE_BADGE : '') + '</button>';
       h += '<button type="button" tabindex="-1" aria-hidden="true" class="node-label live' + (isDone ? ' done' : '') + '" data-act="open" data-id="' + c.id + '" style="' + labelPos + '"><span class="t">' + esc(c.title) + '</span><span class="s">' + (isDone ? '✓ Done · replay' : (i === 0 ? (typeof Intro === 'undefined' ? 'Start here' : Intro.isDone() ? 'Next up' : 'Next up, after meeting Cady') : 'Next up')) + '</span></button>';
     } else {
       h += '<div class="node" style="' + pos + '">' + c.id + '</div>';
@@ -906,7 +906,7 @@ function pathHtml() {
 
   h += '<section class="stack" style="gap: 10px"><div class="eyebrow">Coming up</div>';
   CONTENT.comingUp.forEach(function (s) {
-    h += '<div class="locked"><div class="num">' + s[0] + '</div><div class="txt"><div class="name">' + esc(s[1]) + '</div><div class="small muted">' + s[2] + ' chapters</div></div>' +
+    h += '<div class="locked"><div class="num">' + s[0] + '</div><div class="txt"><div class="name">' + esc(s[1]) + '</div><div class="small muted">' + s[2] + ' lessons</div></div>' +
       '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A9B4C6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></div>';
   });
   h += '</section>';
@@ -1010,7 +1010,7 @@ function chapterHtml() {
       '<div class="grow"></div><button type="button" class="btn' + (grooved ? ' primary' : '') + '" id="next" data-act="played">I played it</button>';
   } else {
     h += '<div style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="font-size: 24px">📌</span><h2>Recap</h2></div>' +
-      '<div style="font-weight: 700; color: var(--ok)">Chapter ' + state.chapter + ' done.' + (state.roundsDone ? ' You got ' + state.score + ' of ' + ch.rounds + ' by ear.' : '') + '</div>' +
+      '<div style="font-weight: 700; color: var(--ok)">Lesson ' + state.chapter + ' done.' + (state.roundsDone ? ' You got ' + state.score + ' of ' + ch.rounds + ' by ear.' : '') + '</div>' +
       (hasGuide(ch.recapGuide) ? '<button type="button" class="guide talk" id="speak" data-act="speak" data-voice="' + state.voice + '" data-cta="' + (voiceFirst(ch) ? '1' : '0') + '" aria-label="' + (state.voice === 'speaking' ? 'Stop reading' : 'Read the recap aloud') + '">' + guideSvg() + '<span>' + esc(ch.recapGuide.intro) + '</span></button>' : '') +
       '<ul class="recap-list">';
     ch.recap.forEach(function (r) { h += '<li>' + esc(r) + '</li>'; });
@@ -1028,7 +1028,7 @@ function setWelcomed(on) { try { if (on) { localStorage.setItem(WELCOME_KEY, '1'
 function welcomeHtml() {
   var h = '<div class="stack" style="gap: 14px"><h1>Music has logic, like math. Understand it, and you can play the songs you love by ear.</h1>' +
     '<p class="lead">Hear a new favorite? Recognize its patterns, with no sheet music in front of you.</p></div>';
-  h += '<div class="card welcome-card"><svg class="greeter" aria-hidden="true" viewBox="0 0 84 130"><line x1="56" y1="86" x2="56" y2="14" stroke="#F5B841" stroke-width="5" stroke-linecap="round"></line><path d="M56 14 C58 32 80 36 74 60 C74 46 64 40 56 38 Z" fill="#F5B841" stroke="#F5B841" stroke-width="2" stroke-linejoin="round"></path><path d="M16 88 L5 72" fill="none" stroke="#F5B841" stroke-width="5" stroke-linecap="round"></path><ellipse cx="34" cy="94" rx="27" ry="21" transform="rotate(-18 34 94)" fill="#F5B841"></ellipse><circle cx="25" cy="90" r="2.8" fill="#1A1300"></circle><circle cx="40" cy="86" r="2.8" fill="#1A1300"></circle><path d="M26 100 Q35 107 45 97" fill="none" stroke="#1A1300" stroke-width="2.4" stroke-linecap="round"></path><path d="M24 112 L22 126" fill="none" stroke="#F5B841" stroke-width="5" stroke-linecap="round"></path><path d="M42 111 L42 126" fill="none" stroke="#F5B841" stroke-width="5" stroke-linecap="round"></path></svg><h2>How it works</h2><p class="muted" style="margin: 0">Every chapter teaches one small idea, in five short steps. Take them in order:</p><ol class="how">';
+  h += '<div class="card welcome-card"><svg class="greeter" aria-hidden="true" viewBox="0 0 84 130"><line x1="56" y1="86" x2="56" y2="14" stroke="#F5B841" stroke-width="5" stroke-linecap="round"></line><path d="M56 14 C58 32 80 36 74 60 C74 46 64 40 56 38 Z" fill="#F5B841" stroke="#F5B841" stroke-width="2" stroke-linejoin="round"></path><path d="M16 88 L5 72" fill="none" stroke="#F5B841" stroke-width="5" stroke-linecap="round"></path><ellipse cx="34" cy="94" rx="27" ry="21" transform="rotate(-18 34 94)" fill="#F5B841"></ellipse><circle cx="25" cy="90" r="2.8" fill="#1A1300"></circle><circle cx="40" cy="86" r="2.8" fill="#1A1300"></circle><path d="M26 100 Q35 107 45 97" fill="none" stroke="#1A1300" stroke-width="2.4" stroke-linecap="round"></path><path d="M24 112 L22 126" fill="none" stroke="#F5B841" stroke-width="5" stroke-linecap="round"></path><path d="M42 111 L42 126" fill="none" stroke="#F5B841" stroke-width="5" stroke-linecap="round"></path></svg><h2>How it works</h2><p class="muted" style="margin: 0">Every lesson teaches one small idea, in five short steps. Take them in order:</p><ol class="how">';
   [['\uD83D\uDCA1', 'Idea', 'Hear one short idea.'],
    ['\uD83C\uDFB5', 'Songs', 'Hear it in songs you know.'],
    ['\uD83D\uDC42', 'Ear training', 'Test your ear with quick questions.'],
