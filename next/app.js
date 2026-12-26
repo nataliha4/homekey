@@ -823,7 +823,48 @@ function light(notes, caption) {
 }
 
 /* Which build is running: shown at the bottom of the path; keep it equal to the ?v= in index.html. */
-var APP_VERSION = '2026-12-26a';
+var APP_VERSION = '2026-12-25m';
+/* "What's new" (Dec 25, 2026): after an update, a small card at the top of the screen says what changed; ✕ closes it
+   until the next update. Everyone sees it (testers too), so keep the notes short and friendly, no internal details.
+   On every deploy to main, add an entry at the TOP of this list for the new APP_VERSION (newest first; 1 to 3 lines).
+   Someone who skipped updates sees every entry newer than the last one they closed (up to 5 lines). A brand-new
+   visitor sees nothing: there's nothing new to them yet. localStorage homekey.seenVersion. */
+var WHATS_NEW = [
+  { v: '2026-12-25m', date: 'Dec 25', notes: [
+    'They’re called lessons now, not chapters.',
+    'Rather read than listen? At the bottom of the Path, switch Cady to Text only.',
+    'Lesson 1a, Play: follow the bouncing ball and land on C.'
+  ] }
+];
+var WhatsNew = {
+  KEY: 'homekey.seenVersion',
+  show: function () {
+    var seen = null, fresh = false;
+    try {
+      seen = localStorage.getItem(this.KEY);
+      fresh = !seen && !localStorage.getItem('homekey.progress.v2') && !localStorage.getItem('homekey.introDone');
+    } catch (e) { return; }
+    if (seen === APP_VERSION) { return; }
+    if (fresh) { this.close(); return; }
+    var lines = [], hit = false, self = this;
+    WHATS_NEW.forEach(function (e) { if (e.v === seen) { hit = true; } if (!hit) { lines = lines.concat(e.notes); } });
+    if (!seen || !hit) { lines = WHATS_NEW.length ? WHATS_NEW[0].notes.slice() : []; } // never closed one, or an unknown version: the latest only
+    if (!lines.length || !WHATS_NEW.length) { this.close(); return; }
+    var more = lines.length > 5; lines = lines.slice(0, 5);
+    var box = document.createElement('section');
+    box.className = 'whatsnew'; box.setAttribute('aria-label', 'What’s new');
+    box.innerHTML = '<div class="wnhead"><b>What’s new</b><span>' + esc(WHATS_NEW[0].date) + '</span>' +
+      '<button type="button" class="wnx" aria-label="Close what’s new"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6 L18 18 M18 6 L6 18"></path></svg></button></div>' +
+      '<ul>' + lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + (more ? '<li class="wnmore">and more</li>' : '') + '</ul>';
+    var app = document.querySelector('.app');
+    if (!app) { return; }
+    app.insertBefore(box, app.firstChild);
+    window.scrollTo(0, 0); // a reload can bring back an old scroll position, past the card
+    box.querySelector('.wnx').addEventListener('click', function () { box.remove(); self.close(); });
+  },
+  close: function () { try { localStorage.setItem(this.KEY, APP_VERSION); } catch (e) {} }
+};
+
 /* Text mode (Dec 25, 2026): one setting, on the Path (and offered at the intro's sound check), replaces the
    "Can't play sound? Read it instead" link that used to sit on every screen. When on, Cady stays quiet and her
    words show right away; tapping her still plays her line. localStorage homekey.textMode; Reset progress clears it. */
@@ -1389,7 +1430,7 @@ document.getElementById('home').addEventListener('click', function () {
 
 if (!hasBeenWelcomed() && Progress.count() === 0) { state.view = 'welcome'; }
 // First draw once every script has loaded (lesson.js and intro.js come after this file): the path needs Intro.
-document.addEventListener('DOMContentLoaded', function () { render(); });
+document.addEventListener('DOMContentLoaded', function () { render(); WhatsNew.show(); });
 
 /* Temporary keyboard volume slider (Dec 25, 2026), to pick the keyboard level on a real phone.
    Open the app with ?vol=1 to show it (it stays until ?vol=0). Remove once the level is chosen. */
