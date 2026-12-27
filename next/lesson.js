@@ -52,8 +52,17 @@ CONTENT.chapters['1a'].earV2 = {
     play: 'Play the chord',
     note: 'One chord per round, ten rounds. Take your time!' // shown in round 1 until her line is recorded (short, so the round fits a phone)
   };
-  b.play2 = { title: 'Your turn to play', text: 'Start from C major (C, E, G), then lower the middle note to the black key on its left. That\'s C minor, a sad home. Start the groove and play C minor along with it.',
-    tips: [], caption: 'C minor: C, E flat, G', lit: C_MINOR.notes, endHere: false, beats: repeat(C_MINOR, 12), beatDur: 0.75 };
+  // Play in the new design (Dec 27, 2026), like 1a: Cady sets it up, then the bouncing ball. Here you play C minor
+  // on the big stone that starts each bar, and land on it at the house. Her line isn't recorded yet: the file is
+  // missing on purpose, so the phone's own voice reads it for now (Voice falls back); drop the mp3 in next/ later.
+  b.play2 = { title: 'Your turn to play', tips: [], caption: 'C minor: C, E\u266D, G', lit: C_MINOR.notes, endHere: false,
+    beats: repeat(C_MINOR, 23).concat([{ notes: C_MINOR.notes, bass: C_MINOR.bass, caption: C_MINOR.caption, hold: 2.6 }]), beatDur: 0.75,
+    ball: true, bigStones: true, was: 64, // E keeps a dashed outline: the note that stepped down
+    land: { notes: C_MINOR.notes, caption: 'Land on C minor: home!', house: 'Cm', now: 'Now: C minor!', idle: 'Play C minor on each big stone' },
+    voice: 'voice-1b-play-v2.mp3',
+    intro: 'Your turn! Start from C major, then slide the middle note down to the black key. That\'s C minor, a sad home. Start the groove and follow the ball: play C minor on each big stone, and land home with it!',
+    reminder: 'Play C minor (C, E\u266D, G) on each big stone, and land home with it!',
+    reminderShort: 'Play <b class="iaccent">C minor</b> on each big stone, and land home!' };
   // Songs: at least three per lesson (Natalie, Nov 26, 2026). All three songs use the new song design (no groove).
   b.songs.push({ title: 'Get Up, Stand Up', artist: 'Bob Marley & The Wailers', kind: 'Minor home',
     url: 'https://open.spotify.com/track/2Mw8xQJpIDAgrktDXEqxCs', spotifyId: '2Mw8xQJpIDAgrktDXEqxCs',
@@ -172,7 +181,7 @@ var L = (function () {
     refresh();
   }
   function grooveHeard(id) {
-    if (id === 'play') { s.playGroove = true; ch().play.ready(); if (s.ball === 'landed') { light([60], 'Land on C: home!'); } else { light(ch().play2.lit || C_MAJOR.notes, ch().play2.caption); } }
+    if (id === 'play') { s.playGroove = true; ch().play.ready(); if (s.ball === 'landed') { landLight(); } else { light(ch().play2.lit || C_MAJOR.notes, ch().play2.caption); } }
     else { s.songs[id] = s.songs[id] || {}; s.songs[id].groove = true; }
   }
   // Called by app.js when all sounds stop: a playing groove counts as heard.
@@ -530,10 +539,13 @@ var L = (function () {
     var sq = i < n - 1 && (f < 0.07 || f > 0.93) ? 0.8 : 1; // a little squash on each touchdown
     return { x: x, cy: cy, h: h, sq: sq, xs: xs };
   }
+  // Where the ball lands: C in 1a, the C minor chord in 1b (play2.land).
+  function landOf() { return ch().play2.land || { notes: [60], caption: 'Land on C: home!', house: 'C', now: 'Now: C!', idle: 'Follow the ball: one hop per beat' }; }
+  function landLight() { var l = landOf(); light(l.notes, l.caption); }
   function ballText(n, at) {
     var lastBar = n - BALL.BAR;
-    if (s.ball === 'landed') { return { t: at.e > n + 1 ? 'Home!' : 'Now: C!', go: true }; }
-    if (s.ball !== 'running') { return { t: 'Follow the ball: one hop per beat', go: false }; }
+    if (s.ball === 'landed') { return { t: at.e > n + 1 ? 'Home!' : landOf().now, go: true }; }
+    if (s.ball !== 'running') { return { t: landOf().idle, go: false }; }
     if (at.i >= lastBar) { return { t: 'Get ready: ' + (n - 1 - at.i), go: true }; } // 3, 2, 1
     if (at.i >= lastBar - 1) { return { t: 'Last bar coming up', go: true }; }
     return { t: 'Bar ' + (Math.floor(at.i / BALL.BAR) + 1) + ' of ' + Math.ceil(n / BALL.BAR), go: false };
@@ -542,15 +554,16 @@ var L = (function () {
     var n = ch().play2.beats.length, at = ballAt(n), g = ballGeom(n, at.i, at.f), xs = g.xs, G = BALL.GROUND, hx = xs[n - 1];
     var lit = s.ball === 'landed' || (s.ball === 'running' && at.i >= n - BALL.BAR - 1), h = '';
     for (var i = 0; i < n - 1; i++) {
-      h += '<rect class="lstone' + (i >= n - BALL.BAR && lit ? ' on' : '') + (i % BALL.BAR === 0 ? ' first' : '') + '" data-i="' + i + '" x="' + (xs[i] - 8) + '" y="' + G + '" width="16" height="9" rx="4.5"></rect>';
+      var big = ch().play2.bigStones && i % BALL.BAR === 0; // 1b: a bigger stone where you play the chord
+      h += '<rect class="lstone' + (i >= n - BALL.BAR && lit ? ' on' : '') + (i % BALL.BAR === 0 ? ' first' : '') + (big ? ' big' : '') + '" data-i="' + i + '" x="' + (xs[i] - (big ? 10 : 8)) + '" y="' + (G - (big ? 2 : 0)) + '" width="' + (big ? 20 : 16) + '" height="' + (big ? 13 : 9) + '" rx="' + (big ? 6 : 4.5) + '"></rect>';
     }
     h += '<rect x="' + (hx - 17) + '" y="' + (G - 22) + '" width="34" height="31" rx="3" fill="#F4F1EA"></rect>' +
       '<path d="M' + (hx - 24) + ' ' + (G - 20) + ' L' + hx + ' ' + (G - 42) + ' L' + (hx + 24) + ' ' + (G - 20) + ' Z" fill="#6AD1C7"></path>' +
-      '<text x="' + hx + '" y="' + (G + 3) + '" text-anchor="middle" class="lhouse">C</text>' +
+      '<text x="' + hx + '" y="' + (G + 3) + '" text-anchor="middle" class="lhouse">' + esc(landOf().house) + '</text>' +
       '<ellipse id="lball-shadow" cx="' + g.x + '" cy="' + (G + 4) + '" rx="9" ry="2.5" fill="#000" opacity="' + (at.i >= n - 1 ? 0 : 0.35) + '"></ellipse>' +
       '<circle id="lball" cx="' + g.x + '" cy="' + g.cy + '" r="' + BALL.R + '" fill="#F5B841"></circle>';
     var txt = ballText(n, at);
-    return '<div class="lroad"><svg viewBox="0 58 600 80" role="img" aria-label="A road of stepping stones, one per beat, ending at a house marked C">' + h + '</svg></div>' +
+    return '<div class="lroad"><svg viewBox="0 58 600 80" role="img" aria-label="A road of stepping stones, one per beat, ending at a house marked ' + esc(landOf().house) + '">' + h + '</svg></div>' +
       '<p class="lroadst' + (txt.go ? ' go' : '') + '" id="lball-status" aria-live="polite">' + esc(txt.t) + '</p>';
   }
   // Moves the ball every frame while the groove plays; stops itself when the screen changes or the groove is stopped.
@@ -559,7 +572,7 @@ var L = (function () {
     if (!s || cur() !== 'play' || state.view !== 'lesson') { return; }
     var n = ch().play2.beats.length, at = ballAt(n);
     if (s.ball === 'running' && s.groove !== 'play' && at.e < n - 1) { s.ball = 'idle'; refresh(); return; } // stopped early
-    if (s.ball === 'running' && at.e >= n - 1) { s.ball = 'landed'; s.landedAt = Sound.now(); light([60], 'Land on C: home!'); refresh(); } // only C stays lit
+    if (s.ball === 'running' && at.e >= n - 1) { s.ball = 'landed'; s.landedAt = Sound.now(); landLight(); refresh(); } // only the home note(s) stay lit
     var ball = document.getElementById('lball');
     if (ball) {
       var g = ballGeom(n, at.i, at.f), bottom = g.cy + BALL.R;
@@ -591,9 +604,11 @@ var L = (function () {
     if (!done) {
       return h + (big ? '' : '<div class="grow"></div>') + bottomHtml('I played it', false);
     }
+    if (p.land && s.ball === 'idle' && !s.playGroove && !(state.lit && state.lit.length)) { state.lit = p.lit; } // 1b: show the chord to play from the start
     var kb = keyboardHtml();
-    if (p.ball && s.ball === 'landed') { kb = kb.replace('data-note="60"', 'data-note="60" data-land="1"'); } // the ball landed: play C!
-    kb = kb.replace('<div class="kb">', '<div class="lend" aria-hidden="true"><span>End here</span></div><div class="kb">');
+    if (p.ball && s.ball === 'landed') { landOf().notes.forEach(function (nt) { kb = kb.replace('data-note="' + nt + '"', 'data-note="' + nt + '" data-land="1"'); }); } // the ball landed: play it!
+    if (p.was) { kb = kb.replace(/class="wk( lit)?" data-note="64"/, 'class="wk was" data-note="64"').replace('<div class="kb">', '<div class="kb lmoved">'); } // 1b: E stepped down to E flat
+    if (p.endHere !== false) { kb = kb.replace(/<div class="kb[^"]*">/, function (m) { return '<div class="lend" aria-hidden="true"><span>End here</span></div>' + m; }); }
     // With the ball, the road and the keys sit together in one block (tighter spacing), so the screen fits a phone.
     h += '<div class="grow"></div>' + (p.ball ? '<div class="lplay">' + roadHtml() + kb + '</div>' : kb);
     if (!p.ball || hasPiano()) { h += '<p class="lsmall">' + (hasPiano() ? 'Play on your piano, or on these keys.' : 'Play on these keys.') + '</p>'; } // with the ball, the reminder already says it
