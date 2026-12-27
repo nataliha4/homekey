@@ -149,7 +149,7 @@ var Intro = (function () {
       h += keyboardHtml();
       // The one place to choose text mode during the intro (Dec 25, 2026); it can be changed later on the Path.
       h += '<p class="lsmall">No sound? Check that your phone isn’t on silent.</p>';
-      h += '<p class="lsmall">' + (TextMode.on() ? 'Cady’s words will show as text. To hear her again, switch at the bottom of the Path.'
+      h += '<p class="lsmall">' + (TextMode.on() ? 'Cady’s words will show as text. To hear her again, switch in Settings (the gear on the Path).'
         : '<button type="button" class="llink" data-act="i-textmode">Can’t hear anything right now? Read Cady instead</button>') + '</p><div class="grow"></div>';
       return h + bottomHtml('Continue', canContinue());
     }
