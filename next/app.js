@@ -4,7 +4,7 @@ var Sound = (function () {
   var ctx = null, live = [], started = 0, master = null;
   // Keyboard loudness (Dec 25, 2026): its short, fading notes sounded much quieter than Cady and Spotify, so every
   // keyboard sound goes through one boost (in dB) and a limiter that keeps stacked chords from distorting.
-  // A temporary slider (open the app with ?vol=1, hide it with ?vol=0) tries other levels: homekey.kbBoost.
+  // People set their own level on the Settings screen (Dec 27, 2026): homekey.kbBoost.
   var BOOST_DB = 6;
   function boostDb() {
     try { var v = localStorage.getItem('homekey.kbBoost'); if (v !== null && !isNaN(Number(v))) { return Number(v); } } catch (e) {}
@@ -14,6 +14,22 @@ var Sound = (function () {
     if (!ctx) { var AC = window.AudioContext || window.webkitAudioContext; ctx = new AC(); }
     if (ctx.state === 'suspended') { ctx.resume(); }
     return ctx;
+  }
+  // Cady's voice level (Settings, Dec 27, 2026): iPhones ignore volume set on a recording, so when someone moves the
+  // slider away from its default, her clips play through this gain (and its own limiter) instead. homekey.voiceLevel.
+  var voiceGain = null;
+  function voiceDb() {
+    try { var v = localStorage.getItem('homekey.voiceLevel'); if (v !== null && !isNaN(Number(v))) { return Number(v); } } catch (e) {}
+    return 0;
+  }
+  function voiceNode() {
+    if (!voiceGain) {
+      var c = ac(), lim = c.createDynamicsCompressor();
+      lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.003; lim.release.value = 0.12;
+      voiceGain = c.createGain(); voiceGain.gain.value = Math.pow(10, voiceDb() / 20);
+      voiceGain.connect(lim); lim.connect(c.destination);
+    }
+    return voiceGain;
   }
   function out() {
     if (!master) {
@@ -47,6 +63,16 @@ var Sound = (function () {
   return {
     stop: stop,
     boostDb: boostDb,
+    voiceDb: voiceDb,
+    // Routes a voice clip through Cady's level; only when it isn't the default, so the usual path stays untouched.
+    routeVoice: function (clip) {
+      if (voiceDb() === 0) { return; }
+      try { ac().createMediaElementSource(clip).connect(voiceNode()); } catch (e) {}
+    },
+    setVoice: function (db) {
+      try { localStorage.setItem('homekey.voiceLevel', String(db)); } catch (e) {}
+      if (voiceGain) { voiceGain.gain.value = Math.pow(10, db / 20); }
+    },
     setBoost: function (db) {
       try { localStorage.setItem('homekey.kbBoost', String(db)); } catch (e) {}
       if (master) { master.gain.value = Math.pow(10, db / 20); }
@@ -160,6 +186,7 @@ var Voice = (function () {
       };
       try {
         clip = new Audio(url);
+        Sound.routeVoice(clip); // Cady's level from Settings
         clip.onplaying = function () { if (mine === token) { onStart(); } };
         clip.onended = function () { if (mine === token) { clip = null; onDone(); } };
         clip.onerror = fallback;
@@ -823,13 +850,48 @@ function light(notes, caption) {
 }
 
 /* Which build is running: shown at the bottom of the path; keep it equal to the ?v= in index.html. */
-var APP_VERSION = '2026-12-25m';
+var APP_VERSION = '2026-12-27a';
+/* Settings (Dec 27, 2026): reached from the gear on the Path. Sound (how Cady speaks, her voice level, the keyboard
+   level; Spotify can't be controlled from outside its player, so a note points to the phone's volume buttons),
+   progress (reset) and the app (share, updates, version). Replaces the temporary ?vol=1 slider. */
+var GEAR = '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>';
+function levelRow(id, label, min, max, value, testLabel) {
+  return '<div class="setrow"><div class="spread"><b>' + label + '</b><button type="button" class="btn quiet settest" data-act="test-' + id + '">' + testLabel + '</button></div>' +
+    '<div class="setlevel"><span>Quieter</span><input type="range" data-level="' + id + '" min="' + min + '" max="' + max + '" step="1" value="' + value + '" aria-label="' + label + ' volume"><span>Louder</span></div></div>';
+}
+function settingsHtml() {
+  var t = TextMode.on();
+  var h = '<div class="settop"><button type="button" class="lx" data-act="settings-back" aria-label="Back to your path"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12 H5 M11 6 L5 12 L11 18"></path></svg></button><h1>Settings</h1></div>';
+  h += '<section class="setcard"><div class="eyebrow">Sound</div>' +
+    '<div class="setrow"><b>How Cady speaks</b><div class="tmseg" role="group" aria-label="How Cady speaks">' +
+      '<button type="button" data-act="textmode" data-v="0" aria-pressed="' + !t + '"' + (t ? '' : ' class="on"') + '>🔊 Talks</button>' +
+      '<button type="button" data-act="textmode" data-v="1" aria-pressed="' + t + '"' + (t ? ' class="on"' : '') + '>📖 Text only</button></div></div>' +
+    levelRow('voice', 'Cady’s voice', -12, 9, Sound.voiceDb(), 'Test') +
+    levelRow('kb', 'Keyboard', 0, 20, Sound.boostDb(), 'Test') +
+    '<div class="setrow"><b>Songs</b><p class="small muted" style="margin: 0">Songs play from Spotify. Use your phone’s volume buttons to set their level.</p></div></section>';
+  h += '<section class="setcard"><div class="eyebrow">Your progress</div><div class="setrow">' + (state.askReset
+      ? '<span class="small muted">Erase your progress on this device?</span><div class="reset-row"><button type="button" class="btn quiet" id="reset-yes" data-act="reset-yes">Yes, erase it</button><button type="button" class="btn quiet" id="reset-no" data-act="reset-no">Keep it</button></div>'
+      : '<button type="button" class="btn quiet setbtn" id="reset-ask" data-act="reset-ask">Reset progress</button>') + '</div></section>';
+  h += '<section class="setcard"><div class="eyebrow">App</div><div class="setrow"><button type="button" class="btn quiet setbtn" data-act="share">Share HomeKey</button>' +
+    '<button type="button" class="btn quiet setbtn" data-act="refresh">Check for updates</button><span class="small muted">Version ' + APP_VERSION + '</span></div></section>';
+  return h;
+}
+// The two level sliders: the new level applies as you slide (and is saved).
+document.addEventListener('input', function (e) {
+  var id = e.target && e.target.getAttribute && e.target.getAttribute('data-level');
+  if (id === 'kb') { Sound.setBoost(Number(e.target.value)); }
+  if (id === 'voice') { Sound.setVoice(Number(e.target.value)); }
+});
+
 /* "What's new" (Dec 25, 2026): after an update, a small card at the top of the screen says what changed; ✕ closes it
    until the next update. Everyone sees it (testers too), so keep the notes short and friendly, no internal details.
    On every deploy to main, add an entry at the TOP of this list for the new APP_VERSION (newest first; 1 to 3 lines).
    Someone who skipped updates sees every entry newer than the last one they closed (up to 5 lines). A brand-new
    visitor sees nothing: there's nothing new to them yet. localStorage homekey.seenVersion. */
 var WHATS_NEW = [
+  { v: '2026-12-27a', date: 'Dec 27', notes: [
+    'New: Settings, behind the gear on the Path. Choose how Cady speaks, and how loud her voice and the keyboard are.'
+  ] },
   { v: '2026-12-25m', date: 'Dec 25', notes: [
     'They’re called lessons now, not chapters.',
     'Rather read than listen? At the bottom of the Path, switch Cady to Text only.',
@@ -873,12 +935,6 @@ var TextMode = {
   on: function () { try { return localStorage.getItem(this.KEY) === '1'; } catch (e) { return false; } },
   set: function (v) { try { if (v) { localStorage.setItem(this.KEY, '1'); } else { localStorage.removeItem(this.KEY); } } catch (e) {} }
 };
-function textModeHtml() {
-  var t = TextMode.on();
-  return '<div class="update-row tmrow"><span class="small muted">Cady</span><div class="tmseg" role="group" aria-label="How Cady speaks">' +
-    '<button type="button" data-act="textmode" data-v="0" aria-pressed="' + !t + '"' + (t ? '' : ' class="on"') + '>🔊 Talks</button>' +
-    '<button type="button" data-act="textmode" data-v="1" aria-pressed="' + t + '"' + (t ? ' class="on"' : '') + '>📖 Text only</button></div></div>';
-}
 /* "Share HomeKey": the phone's own share menu with just the link; where there is none (most desktops), copy the link. */
 var SHARE_URL = 'https://nataliha4.github.io/homekey/';
 function shareLink(btn) {
@@ -910,7 +966,7 @@ function pathHtml() {
   var xs = s1.chapters.map(function (c, i) { return pattern[i % 4]; });
   var step = 116;
   var trailHeight = (s1.chapters.length - 1) * step + 68 + 28;
-  var h = '<div class="stack" style="gap: 8px"><h1>Your path</h1>' +
+  var h = '<div class="stack" style="gap: 8px"><div class="spread"><h1>Your path</h1><button type="button" class="gear" data-act="settings" aria-label="Settings">' + GEAR + '</button></div>' +
     '<div class="muted" style="font-size: 15px">10 sections, ' + CONTENT.totalChapters + ' lessons, one tiny step at a time.</div>' +
     '<div class="progress" style="margin-top: 6px"><div style="width: ' + pct + '%"></div></div>' +
     '<div class="small muted" style="font-weight: 700">' + done + ' of ' + CONTENT.totalChapters + ' lessons done</div></div>';
@@ -952,13 +1008,7 @@ function pathHtml() {
   });
   h += '</section>';
 
-  {
-    h += '<div class="reset-row">' + (state.askReset
-      ? '<span class="small muted">Erase your progress on this device?</span><button type="button" class="btn quiet" id="reset-yes" data-act="reset-yes">Yes, erase it</button><button type="button" class="btn quiet" id="reset-no" data-act="reset-no">Keep it</button>'
-      : '<button type="button" class="btn quiet" id="how" data-act="how">How it works</button><button type="button" class="btn quiet" id="reset-ask" data-act="reset-ask">Reset progress</button>') + '</div>';
-    h += textModeHtml();
-    h += '<div class="update-row"><button type="button" class="btn quiet" data-act="share">Share HomeKey</button><button type="button" class="btn quiet" data-act="refresh">Check for updates</button><span class="small muted">Version ' + APP_VERSION + '</span></div>';
-  }
+  h += '<div class="reset-row"><button type="button" class="btn quiet" id="how" data-act="how">How it works</button><button type="button" class="btn quiet" data-act="settings">Settings</button></div>';
   return h;
 }
 
@@ -1224,7 +1274,7 @@ function render(focusId) {
   if (state.view === 'chapter') { Progress.reach(state.chapter, state.maxStep); }
   if (state.voiceFor !== voiceKey) { state.voiceFor = voiceKey; if (state.voice !== 'idle') { Voice.stop(); state.voice = 'idle'; } }
   document.body.classList.toggle('in-lesson', state.view === 'lesson' || state.view === 'intro');
-  view.innerHTML = state.view === 'welcome' ? welcomeHtml() : state.view === 'path' ? pathHtml() : state.view === 'lesson' ? L.html() : state.view === 'intro' ? Intro.html() : chapterHtml();
+  view.innerHTML = state.view === 'welcome' ? welcomeHtml() : state.view === 'path' ? pathHtml() : state.view === 'lesson' ? L.html() : state.view === 'intro' ? Intro.html() : state.view === 'settings' ? settingsHtml() : chapterHtml();
   if (focusId) { var el = document.getElementById(focusId); if (el) { el.focus({ preventScroll: true }); } }
 }
 function go(viewName) {
@@ -1298,6 +1348,10 @@ view.addEventListener('click', function (e) {
     if (clipUrl) { Voice.play(clipUrl, words, begin, finish); } else { Voice.speak(words, begin, finish); }
   }
   else if (act === 'how') { go('welcome'); render(); }
+  else if (act === 'settings') { state.askReset = false; go('settings'); render(); }
+  else if (act === 'settings-back') { state.askReset = false; go('path'); render(); }
+  else if (act === 'test-kb') { Sound.chord([60, 64, 67]); }
+  else if (act === 'test-voice') { stopAll(); Voice.play('voice-ear-correct-1.mp3', 'Correct!', function () {}, function () {}); }
   else if (act === 'start') { setWelcomed(true); go('path'); render(); }
   else if (act === 'intro') { Intro.start(); }
   else if (act === 'refresh') { hardRefresh(el); }
@@ -1432,22 +1486,3 @@ if (!hasBeenWelcomed() && Progress.count() === 0) { state.view = 'welcome'; }
 // First draw once every script has loaded (lesson.js and intro.js come after this file): the path needs Intro.
 document.addEventListener('DOMContentLoaded', function () { render(); WhatsNew.show(); });
 
-/* Temporary keyboard volume slider (Dec 25, 2026), to pick the keyboard level on a real phone.
-   Open the app with ?vol=1 to show it (it stays until ?vol=0). Remove once the level is chosen. */
-(function () {
-  try {
-    var q = location.search.match(/[?&]vol=([01])/);
-    if (q) { localStorage.setItem('homekey.volPanel', q[1]); }
-    if (localStorage.getItem('homekey.volPanel') !== '1') { return; }
-  } catch (e) { return; }
-  var box = document.createElement('div');
-  box.className = 'volpanel';
-  box.innerHTML = '<label>Keyboard <b id="volval"></b><input id="volin" type="range" min="0" max="20" step="1"></label>' +
-    '<button type="button" id="voltest">Test</button>';
-  document.body.appendChild(box); document.body.classList.add('volon');
-  var inp = document.getElementById('volin'), val = document.getElementById('volval');
-  function show() { val.textContent = '+' + inp.value + ' dB'; }
-  inp.value = String(Sound.boostDb()); show();
-  inp.addEventListener('input', function () { Sound.setBoost(Number(inp.value)); show(); });
-  document.getElementById('voltest').addEventListener('click', function () { Sound.chord([60, 64, 67]); });
-})();
