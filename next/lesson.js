@@ -636,11 +636,12 @@ var L = (function () {
     var st = v === 'speaking' ? 'speaking' : v === 'loading' ? 'loading' : done ? 'heard' : 'idle';
     var h = stepLabel('recap') + '<h1 class="lh">Lesson ' + esc(s.id) + ' done!</h1>';
     if (s.results.length) { h += '<div class="spread lscore"><div class="lgot">You got ' + got + ' of ' + s.results.length + ' by ear.</div>' + dotsHtml(s.results.length, s.results, 0) + '</div>'; }
+    h += '<div class="grow"></div>'; // Cady and the points sit lower, sharing the free space (Dec 27, 2026)
     h += '<div class="irow lsongrow lrecaprow"><button type="button" class="lnote ismall" data-act="l-speak" data-state="' + st + '" aria-label="' + (st === 'speaking' || st === 'loading' ? 'Stop Cady' : 'Hear Cady again') + '">' +
       '<svg aria-hidden="true" viewBox="80 20 140 140">' + CADY + '<path d="M140 108 L122 92" stroke="#F5B841" stroke-width="5" stroke-linecap="round"></path></svg></button>' +
       '<p class="lp">' + esc(r.line) + '</p></div>';
     h += '<div class="lcard lrecap"><div class="eyebrow">To remember</div>' + c.recap.map(function (p) { return '<div class="lrpoint"><span></span><div>' + esc(p) + '</div></div>'; }).join('') + '</div>';
-    h += '<div class="grow"></div><button type="button" class="llink" data-act="l-again">Do this lesson again</button>';
+    h += '<div class="grow"></div>'; // no "Do this lesson again" (Dec 27, 2026): the Path offers it
     return h + (n ? bottomHtml('Next: ' + esc(n.id) + ', ' + esc(n.title), done, 'l-nextch') : bottomHtml('Back to your path', done, 'l-close'));
   }
   function recapHtml() {
@@ -651,7 +652,7 @@ var L = (function () {
     if (s.results.length) { h += dotsHtml(s.results.length, s.results, 0); }
     h += '<div class="lcard"><div class="spread"><div class="eyebrow">To remember</div>' + pillHtml('recap', true) + '</div>' +
       c.recap.map(function (r) { return '<div class="ltip"><span></span><div>' + esc(r) + '</div></div>'; }).join('') + '</div>';
-    h += '<div class="grow"></div><button type="button" class="llink" data-act="l-again">Do this lesson again</button>';
+    h += '<div class="grow"></div>';
     return h + (n ? bottomHtml('Next: ' + esc(n.id) + ', ' + esc(n.title), true, 'l-nextch') : bottomHtml('Back to your path', true, 'l-close'));
   }
   function html() {
