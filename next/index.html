@@ -341,7 +341,7 @@ h1.lh { font-size: 28px; line-height: 1.2; }
 /* Big Cady while she talks (Dec 27, 2026): she fills the free space, then shrinks into the small icon */
 .lsongrow.lbig { flex: 1; flex-direction: column; align-items: center; justify-content: center; margin-top: 0; }
 .lsongrow.lbig .lnote.ismall { width: min(64vw, 260px); }
-.lsongrow.lbig .lsubline.short { display: none; }
+.lsongrow.lbig .lsubline.short, .intro .lsongrow.lbig .lp { display: none; }
 .lsongrow.lbig .lnote[data-state="speaking"] svg { animation: cadybob 0.9s ease-in-out infinite; }
 @keyframes cadybob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 .lsongrow.lshrink .lnote.ismall { animation: cadyshrink 0.5s ease-out; transform-origin: top left; }
@@ -508,8 +508,8 @@ h1.lh { font-size: 28px; line-height: 1.2; }
   </button>
   <main id="view" class="stack" style="gap: 20px"></main>
 </div>
-<script src="app.js?v=2026-12-27g"></script>
-<script src="lesson.js?v=2026-12-27g"></script>
-<script src="intro.js?v=2026-12-27g"></script>
+<script src="app.js?v=2026-12-27h"></script>
+<script src="lesson.js?v=2026-12-27h"></script>
+<script src="intro.js?v=2026-12-27h"></script>
 </body>
 </html>

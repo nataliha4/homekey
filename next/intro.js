@@ -117,11 +117,12 @@ var Intro = (function () {
       '<svg aria-hidden="true" viewBox="30 10 260 190">' + L.scene + '</svg></button>' +
       '<div class="lhint"></div></div>'; // no "Tap Cady" words since Dec 25, 2026: the play icon in her bubble says it (the slot keeps its height)
   }
-  function smallCady(text) {
+  function bigWas(id) { if (s.wasBig === id) { s.wasBig = null; return true; } return false; } // the shrink plays once
+  function smallCady(text, cls) {
     var sc = cur(), key = sc.after && s.answered[sc.id] ? sc.id + '-ok' : sc.id;
     var st = s.voice !== 'idle' ? cadyState(key) : (s.heard[key] || s.heard[sc.id] ? 'heard' : 'idle');
     var label = st === 'speaking' || st === 'loading' ? 'Stop Cady' : 'Hear Cady again';
-    return '<div class="irow"><button type="button" class="lnote ismall" data-act="i-speak" data-state="' + st + '" aria-label="' + label + '">' +
+    return '<div class="irow' + (cls || '') + '"><button type="button" class="lnote ismall" data-act="i-speak" data-state="' + st + '" aria-label="' + label + '">' +
       '<svg aria-hidden="true" viewBox="80 20 140 140">' + L.cady + '</svg></button><p class="lp">' + text + '</p></div>';
   }
   function topHtml() {
@@ -162,7 +163,10 @@ var Intro = (function () {
     }
     if (sc.id === 'piano') {
       var a = s.piano;
-      h += smallCady('A real piano or a digital one, at home?');
+      // Big Cady while she asks (Dec 27, 2026, like the lessons): the answers appear once she's done, and she shrinks.
+      var big = !a && !s.heard.piano && !s.read && !TextMode.on();
+      h += smallCady('A real piano or a digital one, at home?', big ? ' lsongrow lbig' : bigWas('piano') ? ' lsongrow lshrink' : '');
+      if (big) { s.wasBig = 'piano'; return h + bottomHtml('Continue', false); }
       h += '<div class="grow"></div><div class="choices">' +
         '<button type="button" class="choice' + (a === 'yes' ? ' right' : a ? ' dim' : '') + '" data-act="i-piano" data-a="yes"><span class="emo" aria-hidden="true">🎹</span><b>Yes, I do</b><span>real or digital</span></button>' +
         '<button type="button" class="choice' + (a === 'no' ? ' right' : a ? ' dim' : '') + '" data-act="i-piano" data-a="no"><span class="emo" aria-hidden="true">📱</span><b>Not right now</b><span>I’ll use the app</span></button></div>';
