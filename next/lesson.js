@@ -500,7 +500,7 @@ var L = (function () {
     words = words.charAt(0).toUpperCase() + words.slice(1);
     if (c.earV2) { h += '<div class="learbottom">'; } // same height before and after answering, so nothing above moves
     return h + '<div class="lfeed ' + (good ? 'good' : 'bad') + '" id="lbottom" role="status"><div class="lfrow"><div class="lfic">' + (good ? ICON.check : ICON.cross) + '</div><div><div class="lft">' + (good ? 'Correct!' : 'Not quite') + '</div><div class="lfs">' + esc(words) + '</div></div></div>' +
-      '<button type="button" class="lgo on" data-act="l-round">' + (last ? 'Continue' : 'Next round' + ICON.arrow) + '</button></div>' + (c.earV2 ? '</div>' : '');
+      '<button type="button" class="lgo' + (s.revealed ? ' on' : '') + '" data-act="l-round"' + (s.revealed ? '' : ' aria-disabled="true"') + '>' + (last ? 'Continue' : 'Next round' + ICON.arrow) + '</button></div>' + (c.earV2 ? '</div>' : '');
   }
   /* ---------- Play: the bouncing ball (Dec 25, 2026; mockup "Bouncing ball mockup") ----------
      One stepping stone per beat, in bars of four, and a house marked C at the end. While the groove plays, the ball
@@ -719,9 +719,21 @@ var L = (function () {
       s.picked = el.getAttribute('data-q'); s.listening = false;
       s.results.push(s.picked === s.q.q);
       render();
-      if (c.earV2) { verdictVoice(s.picked === s.q.q, function () { c.choose.reveal(s.q); }); } else { c.choose.reveal(s.q); }
+      // "Next round" turns yellow only once the keys have lit up and the chord(s) have played (Dec 27, 2026).
+      s.revealed = false;
+      var round = s.round, revealNow = function () {
+        c.choose.reveal(s.q);
+        var secs = s.q.beats ? s.q.beats.length * 0.8 + 0.3 : 1.2;
+        timers.push(setTimeout(function () {
+          if (!s || s.round !== round || !s.picked) { return; }
+          s.revealed = true;
+          var nb = document.querySelector('[data-act="l-round"]'); if (nb) { nb.classList.add('on'); nb.removeAttribute('aria-disabled'); }
+        }, secs * 1000));
+      };
+      if (c.earV2) { verdictVoice(s.picked === s.q.q, revealNow); } else { revealNow(); }
     }
     else if (act === 'l-round') {
+      if (!s.revealed) { return; } // the keys haven't been shown yet
       stopAll();
       if (s.round >= c.rounds) { goTo(s.list.indexOf('play')); return; }
       s.round += 1; state.round = s.round; s.picked = null;
