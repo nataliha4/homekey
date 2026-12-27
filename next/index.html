@@ -333,6 +333,15 @@ h1.lh { font-size: 28px; line-height: 1.2; }
 .lstone.on { fill: var(--accent); }
 .lhouse { font-family: Outfit, sans-serif; font-weight: 700; font-size: 20px; fill: #1A1300; }
 /* With the ball, Cady shrinks once she's said her piece, so the Play screen fits one phone screen */
+/* Big Cady while she talks (Dec 27, 2026): she fills the free space, then shrinks into the small icon */
+.lsongrow.lbig { flex: 1; flex-direction: column; align-items: center; justify-content: center; margin-top: 0; }
+.lsongrow.lbig .lnote.ismall { width: min(64vw, 260px); }
+.lsongrow.lbig .lsubline.short { display: none; }
+.lsongrow.lbig .lnote[data-state="speaking"] svg { animation: cadybob 0.9s ease-in-out infinite; }
+@keyframes cadybob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.lsongrow.lshrink .lnote.ismall { animation: cadyshrink 0.5s ease-out; transform-origin: top left; }
+@keyframes cadyshrink { from { transform: translate(28vw, 12vh) scale(2.6); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .lsongrow.lbig .lnote svg, .lsongrow.lshrink .lnote.ismall { animation: none !important; } }
 .lsongrow.lcompact { margin-top: 0; align-items: center; }
 .lsongrow.lcompact .lnote.ismall { width: 60px; }
 .lsongrow.lcompact .lp { padding-top: 0; }

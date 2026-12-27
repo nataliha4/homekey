@@ -375,14 +375,24 @@ var L = (function () {
     }
     return song.url ? '<a class="btn lgroove' + (sg.real ? ' ready' : ' primary') + '" data-act="l-link" data-i="' + i + '" href="' + song.url + '" target="_blank" rel="noopener">' + ICON.phones + 'Play the song on Spotify ↗</a>' : '';
   }
+  // Big Cady (Dec 27, 2026, mockup): while she talks she fills the empty space; once she's done (or stopped) she
+  // shrinks into the small icon, once, with a short animation, and the screen's content appears. Not in text mode.
+  function cadyBig(done) { return !done && !TextMode.on(); }
+  function cadyCls(name, big) {
+    s.wasBig = s.wasBig || {};
+    if (big) { s.wasBig[name] = true; return ' lbig'; }
+    if (s.wasBig[name]) { delete s.wasBig[name]; return ' lshrink'; }
+    return '';
+  }
   function songV2Html(i) {
     var c = ch(), id = 'song' + i, song = c.songs[i], line = c.songsV2[i], v = s.voice, done = !!s.heard[id] || !!s.read[id];
     var st = v === 'speaking' ? 'speaking' : v === 'loading' ? 'loading' : done ? 'heard' : 'idle';
     var label = st === 'speaking' || st === 'loading' ? 'Stop Cady' : st === 'heard' ? 'Hear Cady again' : 'Tap Cady to listen';
-    var h = stepLabel(id) + '<h1 class="lh">' + esc(line.headline) + '</h1>';
-    h += '<div class="irow lsongrow"><button type="button" class="lnote ismall" data-act="l-speak" data-state="' + st + '" aria-label="' + label + '">' +
+    var h = stepLabel(id) + '<h1 class="lh">' + esc(line.headline) + '</h1>', big = cadyBig(done);
+    h += '<div class="irow lsongrow' + cadyCls(id, big) + '"><button type="button" class="lnote ismall" data-act="l-speak" data-state="' + st + '" aria-label="' + label + '">' +
       '<svg aria-hidden="true" viewBox="80 20 140 140">' + CADY + '</svg></button>' +
       '<p class="lp lsubline' + (TextMode.on() ? '' : ' short') + '" aria-live="polite">' + (TextMode.on() ? esc(line.intro) : '') + '</p></div>';
+    if (big) { return h + bottomHtml('Continue', canContinue(id)); }
     h += '<div class="grow"></div>';
     if (done) {
       h += '<div class="lcard' + fadeOnce('card-' + id) + '"><div class="lsong"><div class="lsongic">' + ICON.note + '</div><div><div class="lsongt">' + esc(song.title) + '</div><div class="lsongs">' + esc(song.artist) + ' · ' + esc(song.kind) + '</div></div></div>' +
@@ -447,10 +457,10 @@ var L = (function () {
       // Once she's done, the game takes her place: every round then has the same layout, and nothing jumps while playing.
       if (talk) {
         var st = v === 'speaking' ? 'speaking' : v === 'loading' ? 'loading' : done ? 'heard' : 'idle';
-    h += '<div class="irow lsongrow"><button type="button" class="lnote ismall" data-act="l-speak" data-state="' + st + '" aria-label="' + (st === 'speaking' || st === 'loading' ? 'Stop Cady' : 'Hear Cady again') + '">' +
+    h += '<div class="irow lsongrow' + cadyCls('ear', cadyBig(done)) + '"><button type="button" class="lnote ismall" data-act="l-speak" data-state="' + st + '" aria-label="' + (st === 'speaking' || st === 'loading' ? 'Stop Cady' : 'Hear Cady again') + '">' +
           '<svg aria-hidden="true" viewBox="80 20 140 140">' + CADY + '</svg></button>' +
           '<p class="lp lsubline' + (TextMode.on() ? '' : ' short') + '" aria-live="polite">' + (TextMode.on() ? esc(c.earV2.intro) : '') + '</p></div>';
-            if (!done) { return h + '<div class="grow"></div>' + bottomHtml('Continue', false, null, true, '<button type="button" class="llink lskip" data-act="l-skip" aria-label="Skip the ear training">Skip</button>'); }
+            if (!done) { return h + (cadyBig(done) ? '' : '<div class="grow"></div>') + bottomHtml('Continue', false, null, true, '<button type="button" class="llink lskip" data-act="l-skip" aria-label="Skip the ear training">Skip</button>'); }
       }
       waitVoice = false;
     } else if (voiceFor('ear')) {
@@ -572,11 +582,12 @@ var L = (function () {
     var h = stepLabel('play') + '<h1 class="lh">' + esc(p.title) + '</h1>';
     // While she talks, her full line; once she's done, a short reminder (the tips) takes its place.
     var compact = p.ball && st === 'heard'; // with the ball, Cady shrinks once she's said her piece
-    h += '<div class="irow lsongrow' + (compact ? ' lcompact' : '') + '"><button type="button" class="lnote ismall" data-act="l-speak" data-state="' + st + '" aria-label="' + (st === 'speaking' || st === 'loading' ? 'Stop Cady' : 'Hear Cady again') + '">' +
+    var big = cadyBig(done);
+    h += '<div class="irow lsongrow' + (compact ? ' lcompact' : '') + cadyCls('play', big) + '"><button type="button" class="lnote ismall" data-act="l-speak" data-state="' + st + '" aria-label="' + (st === 'speaking' || st === 'loading' ? 'Stop Cady' : 'Hear Cady again') + '">' +
       '<svg aria-hidden="true" viewBox="80 20 140 140">' + CADY + '</svg></button>' +
       '<p class="lp lsubline' + (done || !TextMode.on() ? ' short' : '') + '" aria-live="polite">' + (compact ? p.reminderShort : done ? p.reminder : '') + '</p></div>';
     if (!done) {
-      return h + '<div class="grow"></div>' + bottomHtml('I played it', false);
+      return h + (big ? '' : '<div class="grow"></div>') + bottomHtml('I played it', false);
     }
     var kb = keyboardHtml();
     if (p.ball && s.ball === 'landed') { kb = kb.replace('data-note="60"', 'data-note="60" data-land="1"'); } // the ball landed: play C!
