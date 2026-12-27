@@ -684,7 +684,7 @@ var L = (function () {
     var h = '<div class="lplay">' + roadHtml() + tags + kb + '</div>';
     if (m.done[m.r] && !playing && m.score !== null) { h += '<p class="lmscore">You matched ' + m.score + ' of 6 bars' + (R.hints ? '' : ' by ear') + '!</p>'; }
     if (playing) { h += '<button type="button" class="btn ready lgroove" data-act="l-groove" data-i="play">' + ICON.stop + 'Stop</button>'; }
-    else if (!m.done[m.r]) { h += '<button type="button" class="btn primary lgroove" data-act="l-groove" data-i="play">' + ICON.play + esc(R.start) + '</button>'; }
+    else if (!m.done[m.r]) { h += '<button type="button" class="btn ' + (s.playGroove ? 'ready' : 'primary') + ' lgroove" data-act="l-groove" data-i="play">' + ICON.play + esc(R.start) + '</button>'; }
     else if (m.r === 0) { h += '<button type="button" class="btn primary lgroove" data-act="l-mround" data-r="1" data-go="1">' + ICON.play + esc(rounds[1].start) + '</button>'; }
     else {
       if (m.r === 1) { h += '<button type="button" class="lmlink" data-act="l-mround" data-r="2">Bonus: try the whole chord</button>'; }
