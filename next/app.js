@@ -850,7 +850,7 @@ function light(notes, caption) {
 }
 
 /* Which build is running: shown at the bottom of the path; keep it equal to the ?v= in index.html. */
-var APP_VERSION = '2026-12-27a';
+var APP_VERSION = '2026-12-27b';
 /* Settings (Dec 27, 2026): reached from the gear on the Path. Sound (how Cady speaks, her voice level, the keyboard
    level; Spotify can't be controlled from outside its player, so a note points to the phone's volume buttons),
    progress (reset) and the app (share, updates, version). Replaces the temporary ?vol=1 slider. */
@@ -889,6 +889,9 @@ document.addEventListener('input', function (e) {
    Someone who skipped updates sees every entry newer than the last one they closed (up to 5 lines). A brand-new
    visitor sees nothing: there's nothing new to them yet. localStorage homekey.seenVersion. */
 var WHATS_NEW = [
+  { v: '2026-12-27b', date: 'Dec 27', notes: [
+    'Notes like this one now look like a yellow sticky note, so they stand apart from the lessons.'
+  ] },
   { v: '2026-12-27a', date: 'Dec 27', notes: [
     'New: Settings, behind the gear on the Path. Choose how Cady speaks, and how loud her voice and the keyboard are.'
   ] },
@@ -1484,5 +1487,7 @@ document.getElementById('home').addEventListener('click', function () {
 
 if (!hasBeenWelcomed() && Progress.count() === 0) { state.view = 'welcome'; }
 // First draw once every script has loaded (lesson.js and intro.js come after this file): the path needs Intro.
+// Start every load at the top: the browser's own scroll restore landed past the What's new card (Dec 27, 2026).
+try { if ('scrollRestoration' in history) { history.scrollRestoration = 'manual'; } } catch (e) {}
 document.addEventListener('DOMContentLoaded', function () { render(); WhatsNew.show(); });
 
