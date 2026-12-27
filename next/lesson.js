@@ -43,6 +43,14 @@ CONTENT.chapters['1a'].earV2 = {
   b.demo = function () { playBeats([{ notes: C_MAJOR.notes, bass: 48, caption: 'Happy: C major (C, E, G)' }, { notes: C_MINOR.notes, bass: 48, caption: 'Sad: C minor (C, E\u266D, G)' }], 1.6, 'block'); };
   b.choose.prompt = 'Listen to the chord. Is it happy or sad?';
   b.choose.options = [{ q: 'major', icon: '😊', label: 'Happy', sub: 'major' }, { q: 'minor', icon: '😢', label: 'Sad', sub: 'minor' }];
+  // Ear training in the new design (Dec 27, 2026), like 1a's. Her line still needs recording (backlog #28,
+  // voice-1b-ear-v2.mp3): until then voice is null and round 1 shows her line as text, with the game right below.
+  b.earV2 = {
+    prompt: 'Is this home happy, or sad?',
+    intro: 'Now test your ear! You\'ll hear one chord. Does home feel happy, or sad? Tap your answer. There are ten rounds, so take your time.',
+    voice: null, // 'voice-1b-ear-v2.mp3' once recorded
+    play: 'Play the chord'
+  };
   b.play2 = { title: 'Your turn to play', text: 'Start from C major (C, E, G), then lower the middle note to the black key on its left. That\'s C minor, a sad home. Start the groove and play C minor along with it.',
     tips: [], caption: 'C minor: C, E flat, G', lit: C_MINOR.notes, endHere: false, beats: repeat(C_MINOR, 12), beatDur: 0.75 };
   // Songs: at least three per lesson (Natalie, Nov 26, 2026). All three songs use the new song design (no groove).
@@ -128,7 +136,7 @@ var L = (function () {
       : v2Song(name) ? { url: v2Song(name).voice, local: true, words: v2Song(name).intro }
       : name === 'song0' ? c.listenVoice && { url: c.listenVoice.audio, words: c.listenIntro }
       : name === 'play' && c.play2 && c.play2.voice ? { url: c.play2.voice, local: true, words: c.play2.intro }
-      : name === 'ear' && c.earV2 ? (s.round === 1 && !s.picked) && { url: c.earV2.voice, local: true, words: c.earV2.intro }
+      : name === 'ear' && c.earV2 ? (s.round === 1 && !s.picked && !!c.earV2.voice) && { url: c.earV2.voice, local: true, words: c.earV2.intro }
       : name === 'ear' ? (hasGuide(c.choose) && s.round === 1 && !s.picked) && { url: c.choose.voice.audio, words: c.choose.intro }
       : name === 'recap' && c.recap2 ? { url: c.recap2.voice, local: true, words: c.recap2.intro }
       : name === 'recap' ? hasGuide(c.recapGuide) && { url: c.recapGuide.voice.audio, words: [c.recapGuide.intro].concat(c.recap).join(' ') }
@@ -237,7 +245,7 @@ var L = (function () {
     render();
     window.scrollTo(0, 0);
     // Without a voice guide, the first chords play as soon as the ear training opens.
-    if (name === 'ear' && !voiceFor('ear')) { ask(); }
+    if (name === 'ear' && !voiceFor('ear') && !(ch().earV2 && !ch().earV2.voice)) { ask(); } // 1b, until recorded: read Cady's line first, then tap Play
     // The new Songs screen is reached by tapping Continue, so Cady may start by herself (not when coming back).
     if ((v2Song(name) || (name === 'ear' && ch().earV2) || (name === 'play' && ch().play2.voice) || (name === 'recap' && ch().recap2)) && !back && !s.heard[name] && !s.read[name] && voiceFor(name)) { speak(); }
   }
@@ -430,7 +438,12 @@ var L = (function () {
     h += '<h1 class="lh">' + esc(c.earV2 ? c.earV2.prompt : c.choose.prompt) + '</h1>';
     if (c.earV2) {
       // Round 1: small Cady explains the game; the play button and answers appear once she's done (or read).
-      var v = s.voice, done = !!s.heard.ear || !!s.read.ear, talk = s.round === 1 && !done;
+      var v = s.voice, done = !!s.heard.ear || !!s.read.ear, talk = s.round === 1 && !done && !!c.earV2.voice;
+      // Not recorded yet: in round 1 a quiet Cady shows her line as text, and the game is right below.
+      if (!c.earV2.voice && s.round === 1 && !picked) {
+        h += '<div class="irow lsongrow lcompact"><div class="lnote ismall nobub" aria-hidden="true"><svg viewBox="80 20 140 140">' + CADY + '</svg></div>' +
+          '<p class="lp lsubline">' + esc(c.earV2.intro) + '</p></div>';
+      }
       // Once she's done, the game takes her place: every round then has the same layout, and nothing jumps while playing.
       if (talk) {
         var st = v === 'speaking' ? 'speaking' : v === 'loading' ? 'loading' : done ? 'heard' : 'idle';
@@ -446,6 +459,7 @@ var L = (function () {
     if (c.earV2) { h += '<div class="grow"></div>'; } // the game sits in the middle of the free space
     // One fixed-height slot for the play button, the listening circle, the replay button and the keyboard,
     // so the answer cards below never move when it changes.
+    var playLbl = (c.earV2 && c.earV2.play) || 'Play the chords';
     h += '<div class="learslot">';
     if (picked) {
       h += keyboardHtml();
@@ -453,7 +467,7 @@ var L = (function () {
       h += '<div class="lcenter">' + (s.listening
         ? '<div class="lround listen" role="status" aria-label="Listening">' + ICON.bars + '</div><div class="lroundlbl">Listening…</div>'
         : !s.asked
-          ? '<button type="button" class="lround' + (waitVoice ? '' : ' primary') + '" data-act="l-ask" aria-label="Play the chords">' + ICON.play + '</button><div class="lroundlbl' + (waitVoice ? '' : ' on') + '">Play the chords</div>'
+          ? '<button type="button" class="lround' + (waitVoice ? '' : ' primary') + '" data-act="l-ask" aria-label="' + esc(playLbl) + '">' + ICON.play + '</button><div class="lroundlbl' + (waitVoice ? '' : ' on') + '">' + esc(playLbl) + '</div>'
           : '<button type="button" class="lround" data-act="l-ask" aria-label="' + esc(c.choose.replay) + '">' + ICON.again + '</button><div class="lroundlbl">' + esc(c.choose.replay) + '</div>') + '</div>';
     }
     h += '</div>';

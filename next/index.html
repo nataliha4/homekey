@@ -391,6 +391,7 @@ h1.lh { font-size: 28px; line-height: 1.2; }
 .lnote .ndots circle, .lnote .nbars rect { fill: var(--accent-ink); }
 .lnote .ndots path { fill: var(--accent-ink); stroke: var(--accent-ink); transform-box: fill-box; transform-origin: center; }
 .lnote .nagain { stroke: var(--accent); }
+.lnote.nobub .nbub, .lnote.nobub .ndots { display: none; } /* Cady with no line to play: no bubble */
 .lnote .nbars, .lnote .nagain, .lnote .nmouth { display: none; }
 .lnote[data-state="idle"] .nsmile, .lnote[data-state="loading"] .nsmile, .lnote[data-state="speaking"] .nsmile { display: none; }
 .lnote[data-state="idle"] .nmouth, .lnote[data-state="loading"] .nmouth, .lnote[data-state="speaking"] .nmouth { display: inline; }
@@ -493,8 +494,8 @@ h1.lh { font-size: 28px; line-height: 1.2; }
   </button>
   <main id="view" class="stack" style="gap: 20px"></main>
 </div>
-<script src="app.js?v=2026-12-27b"></script>
-<script src="lesson.js?v=2026-12-27b"></script>
-<script src="intro.js?v=2026-12-27b"></script>
+<script src="app.js?v=2026-12-27c"></script>
+<script src="lesson.js?v=2026-12-27c"></script>
+<script src="intro.js?v=2026-12-27c"></script>
 </body>
 </html>
