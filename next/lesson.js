@@ -737,7 +737,7 @@ var L = (function () {
       stopAll();
       if (s.round >= c.rounds) { goTo(s.list.indexOf('play')); return; }
       s.round += 1; state.round = s.round; s.picked = null;
-      s.q = drawQuestion(c, s.q); s.listened = false;
+      s.q = drawQuestion(c, s.q); s.listened = false; s.revealed = false;
       state.lit = []; state.caption = '';
       render();
       ask();
