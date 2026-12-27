@@ -450,7 +450,7 @@ var L = (function () {
     h += '<div class="irow lsongrow"><button type="button" class="lnote ismall" data-act="l-speak" data-state="' + st + '" aria-label="' + (st === 'speaking' || st === 'loading' ? 'Stop Cady' : 'Hear Cady again') + '">' +
           '<svg aria-hidden="true" viewBox="80 20 140 140">' + CADY + '</svg></button>' +
           '<p class="lp lsubline' + (TextMode.on() ? '' : ' short') + '" aria-live="polite">' + (TextMode.on() ? esc(c.earV2.intro) : '') + '</p></div>';
-            if (!done) { return h + '<div class="grow"></div>' + bottomHtml('Continue', false, null, true, '<button type="button" class="llink lskip" data-act="l-skip">Skip the ear training</button>'); }
+            if (!done) { return h + '<div class="grow"></div>' + bottomHtml('Continue', false, null, true, '<button type="button" class="llink lskip" data-act="l-skip" aria-label="Skip the ear training">Skip</button>'); }
       }
       waitVoice = false;
     } else if (voiceFor('ear')) {
@@ -479,9 +479,9 @@ var L = (function () {
     h += '</div>';
     if (c.earV2) { h += '<div class="grow"></div>'; }
     if (!picked) {
-      var skipEar = '<button type="button" class="llink' + (c.earV2 ? ' lskip' : '') + '" data-act="l-skip">Skip the ear training</button>';
+      var skipEar = '<button type="button" class="llink' + (c.earV2 ? ' lskip' : '') + '" data-act="l-skip" aria-label="Skip the ear training">Skip</button>';
       if (c.earV2) { return h + '<div class="learbottom">' + bottomHtml('Continue', false, null, true, skipEar) + '</div>'; }
-      return h + skipEar + bottomHtml('Continue', false, null, true); // has its own "Skip the ear training"
+      return h + skipEar + bottomHtml('Continue', false, null, true); // has its own "Skip"
     }
     var good = picked === s.q.q, last = s.round >= c.rounds;
     var words = c.choose.verdict(s.q, good).replace(/^(Correct|Not quite): /, '');
