@@ -640,6 +640,7 @@ var L = (function () {
     h += '<div class="irow lsongrow lrecaprow"><button type="button" class="lnote ismall" data-act="l-speak" data-state="' + st + '" aria-label="' + (st === 'speaking' || st === 'loading' ? 'Stop Cady' : 'Hear Cady again') + '">' +
       '<svg aria-hidden="true" viewBox="80 20 140 140">' + CADY + '<path d="M140 108 L122 92" stroke="#F5B841" stroke-width="5" stroke-linecap="round"></path></svg></button>' +
       '<p class="lp">' + esc(r.line) + '</p></div>';
+    h += '<div class="grow"></div>'; // and some space between Cady and the points (Dec 27, 2026)
     h += '<div class="lcard lrecap"><div class="eyebrow">To remember</div>' + c.recap.map(function (p) { return '<div class="lrpoint"><span></span><div>' + esc(p) + '</div></div>'; }).join('') + '</div>';
     h += '<div class="grow"></div>'; // no "Do this lesson again" (Dec 27, 2026): the Path offers it
     return h + (n ? bottomHtml('Next: ' + esc(n.id) + ', ' + esc(n.title), done, 'l-nextch') : bottomHtml('Back to your path', done, 'l-close'));
