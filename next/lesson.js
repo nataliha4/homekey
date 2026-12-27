@@ -253,7 +253,7 @@ var L = (function () {
   function canContinue(name) {
     var si = songIndex(name);
     if (name === 'idea') { return !voiceFor('idea') || !!s.heard.idea || !!s.read.idea; }
-    if (name === 'demo') { return s.demoPlayed; }
+    if (name === 'demo') { return !!s.demoDone; }
     if (si >= 0) { var sg = s.songs['song' + si] || {}; if (v2Song(name)) { return !!sg.real || !ch().songs[si].url; } return !!sg.real || (!!sg.groove && !ch().songs[si].url); }
     if (name === 'play') { return s.playGroove; }
     return true;
@@ -689,9 +689,14 @@ var L = (function () {
     else if (act === 'l-back') { if (s.i > 0) { goTo(s.i - 1, true); } } // the screen comes back as it was left (ear training starts over)
     else if (act === 'l-skipscreen') { if (s.i < s.list.length - 1) { if (name === 'play') { Progress.complete(s.id); } goTo(s.i + 1); } }
     else if (act === 'l-demo') {
-      stopAll(); c.demo(); s.demoPlayed = true; s.demoMoved = false; refresh();
+      stopAll(); lastPlayLen = 0; c.demo(); s.demoPlayed = true; s.demoMoved = false; refresh();
       var mvd = c.demoV2 && c.demoV2.move;
       if (mvd) { timers.push(setTimeout(function () { if (s && cur() === 'demo') { s.demoMoved = true; s.movedAt = Date.now(); refresh(); } }, mvd.at * 1000 + 60)); }
+      // Continue turns yellow once the chords and the pointing hand (two 1.5 s slides) are done (Dec 27, 2026).
+      if (!s.demoDone) {
+        var demoSecs = Math.max(lastPlayLen + 0.8, 2.2, mvd ? mvd.at + 3.2 : 0); // 2.2: a single chord rings for 2 s (1a)
+        timers.push(setTimeout(function () { if (s && cur() === 'demo') { s.demoDone = true; refresh(); } }, demoSecs * 1000));
+      }
     }
     else if (act === 'l-groove') {
       var gi = el.getAttribute('data-i'), gid = gi === 'play' ? 'play' : 'song' + gi;
