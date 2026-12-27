@@ -49,7 +49,8 @@ CONTENT.chapters['1a'].earV2 = {
     prompt: 'Is this home happy, or sad?',
     intro: 'Now test your ear! You\'ll hear one chord. Does home feel happy, or sad? Tap your answer. There are ten rounds, so take your time.',
     voice: null, // 'voice-1b-ear-v2.mp3' once recorded
-    play: 'Play the chord'
+    play: 'Play the chord',
+    note: 'One chord per round, ten rounds. Take your time!' // shown in round 1 until her line is recorded (short, so the round fits a phone)
   };
   b.play2 = { title: 'Your turn to play', text: 'Start from C major (C, E, G), then lower the middle note to the black key on its left. That\'s C minor, a sad home. Start the groove and play C minor along with it.',
     tips: [], caption: 'C minor: C, E flat, G', lit: C_MINOR.notes, endHere: false, beats: repeat(C_MINOR, 12), beatDur: 0.75 };
@@ -450,9 +451,9 @@ var L = (function () {
       // Round 1: small Cady explains the game; the play button and answers appear once she's done (or read).
       var v = s.voice, done = !!s.heard.ear || !!s.read.ear, talk = s.round === 1 && !done && !!c.earV2.voice;
       // Not recorded yet: in round 1 a quiet Cady shows her line as text, and the game is right below.
-      if (!c.earV2.voice && s.round === 1 && !picked) {
+      if (!c.earV2.voice && s.round === 1) { // stays after the answer too, so nothing jumps (Dec 27, 2026)
         h += '<div class="irow lsongrow lcompact"><div class="lnote ismall nobub" aria-hidden="true"><svg viewBox="80 20 140 140">' + CADY + '</svg></div>' +
-          '<p class="lp lsubline">' + esc(c.earV2.intro) + '</p></div>';
+          '<p class="lp lsubline">' + esc(c.earV2.note || c.earV2.intro) + '</p></div>';
       }
       // Once she's done, the game takes her place: every round then has the same layout, and nothing jumps while playing.
       if (talk) {
