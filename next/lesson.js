@@ -187,7 +187,7 @@ var L = (function () {
 
   /* ---------- Ear training ---------- */
   function setupEar() {
-    s.round = 1; s.results = []; s.picked = null; s.asked = false; s.listening = false;
+    s.round = 1; s.results = []; s.picked = null; s.asked = false; s.listening = false; s.listened = false;
     state.round = 1; s.q = drawQuestion(ch(), null);
   }
   function ask() {
@@ -196,7 +196,7 @@ var L = (function () {
     s.asked = true; s.listening = true;
     var secs = s.q.beats ? s.q.beats.length * 0.8 + 0.4 : 1.8;
     var round = s.round;
-    timers.push(setTimeout(function () { if (s && s.round === round && s.listening) { s.listening = false; refresh(); } }, secs * 1000));
+    timers.push(setTimeout(function () { if (s && s.round === round && s.listening) { s.listening = false; s.listened = true; refresh(); } }, secs * 1000));
     refresh();
   }
 
@@ -481,7 +481,8 @@ var L = (function () {
           : '<button type="button" class="lround" data-act="l-ask" aria-label="' + esc(c.choose.replay) + '">' + ICON.again + '</button><div class="lroundlbl">' + esc(c.choose.replay) + '</div>') + '</div>';
     }
     h += '</div>';
-    h += '<div class="choices' + (c.choose.options.length > 2 ? ' three' : '') + (s.asked && !s.listening && !picked ? ' go' : '') + '">';
+    // The answers stay faded until the chord has been heard once (Dec 27, 2026); tapping one early wiggles Play.
+    h += '<div class="choices' + (c.choose.options.length > 2 ? ' three' : '') + (s.asked && !s.listening && !picked ? ' go' : '') + (!picked && !s.listened ? ' wait' : '') + '">';
     c.choose.options.forEach(function (o) {
       var cls = !picked ? '' : (s.q.q === o.q ? ' right' : (picked === o.q ? ' wrong' : ' dim'));
       h += '<button type="button" class="choice' + cls + '" data-act="l-pick" data-q="' + o.q + '">' + (o.icon ? '<span class="emo' + (o.iconWhite ? ' white' : '') + '" aria-hidden="true">' + o.icon + '</span>' : '') + '<b>' + esc(o.label) + '</b><span>' + esc(o.sub) + '</span></button>';
@@ -709,7 +710,11 @@ var L = (function () {
     else if (act === 'l-link') { var li = Number(el.getAttribute('data-i')); stopAll(); s.songs['song' + li] = s.songs['song' + li] || {}; s.songs['song' + li].real = true; setTimeout(refresh, 300); return 'follow'; }
     else if (act === 'l-ask') { if (!s.picked) { ask(); } else { c.choose.play(s.q); } }
     else if (act === 'l-pick') {
-      if (s.picked || !s.asked) { return; }
+      if (s.picked) { return; }
+      if (!s.listened) { // not heard yet: nudge the Play button ("listen first")
+        var pb = document.querySelector('.lround'); if (pb) { pb.classList.remove('wiggle'); void pb.offsetWidth; pb.classList.add('wiggle'); }
+        return;
+      }
       s.picked = el.getAttribute('data-q'); s.listening = false;
       s.results.push(s.picked === s.q.q);
       render();
@@ -719,7 +724,7 @@ var L = (function () {
       stopAll();
       if (s.round >= c.rounds) { goTo(s.list.indexOf('play')); return; }
       s.round += 1; state.round = s.round; s.picked = null;
-      s.q = drawQuestion(c, s.q);
+      s.q = drawQuestion(c, s.q); s.listened = false;
       state.lit = []; state.caption = '';
       render();
       ask();

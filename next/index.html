@@ -134,6 +134,11 @@ button.stop:hover .dot { background: var(--ok-bg); }
 .choice { flex: 1; min-height: 112px; padding: 12px 6px; border-radius: 16px; border: 2px solid var(--line); background: var(--bg); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
 .choice { transition: border-color 0.6s ease; }
 .choices.go .choice { border-color: var(--accent); }
+.choices .choice { transition: border-color 0.6s ease, opacity 0.4s ease; }
+.choices.wait .choice { opacity: 0.45; } /* not heard yet: faded, not locked */
+.lround.wiggle { animation: lwiggle 0.45s ease; }
+@keyframes lwiggle { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-8deg) scale(1.05); } 40% { transform: rotate(7deg) scale(1.05); } 60% { transform: rotate(-5deg); } 80% { transform: rotate(3deg); } }
+@media (prefers-reduced-motion: reduce) { .lround.wiggle { animation: none; outline: 3px solid var(--accent); outline-offset: 4px; } }
 .listening { min-height: 18px; margin: -6px 0; font-weight: 700; color: var(--accent); opacity: 0; transition: opacity 0.4s ease; }
 .listening.on { opacity: 1; }
 .btn.skip { align-self: center; min-height: 40px; }
@@ -503,8 +508,8 @@ h1.lh { font-size: 28px; line-height: 1.2; }
   </button>
   <main id="view" class="stack" style="gap: 20px"></main>
 </div>
-<script src="app.js?v=2026-12-27e"></script>
-<script src="lesson.js?v=2026-12-27e"></script>
-<script src="intro.js?v=2026-12-27e"></script>
+<script src="app.js?v=2026-12-27f"></script>
+<script src="lesson.js?v=2026-12-27f"></script>
+<script src="intro.js?v=2026-12-27f"></script>
 </body>
 </html>
