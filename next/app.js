@@ -855,9 +855,9 @@ var APP_VERSION = '2026-12-27b';
    level; Spotify can't be controlled from outside its player, so a note points to the phone's volume buttons),
    progress (reset) and the app (share, updates, version). Replaces the temporary ?vol=1 slider. */
 var GEAR = '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>';
-function levelRow(id, label, min, max, value, testLabel) {
-  return '<div class="setrow"><div class="spread"><b>' + label + '</b><button type="button" class="btn quiet settest" data-act="test-' + id + '">' + testLabel + '</button></div>' +
-    '<div class="setlevel"><span>Quieter</span><input type="range" data-level="' + id + '" min="' + min + '" max="' + max + '" step="1" value="' + value + '" aria-label="' + label + ' volume"><span>Louder</span></div></div>';
+function levelRow(id, label, min, max, value, testLabel, note) {
+  return '<div class="setrow' + (note ? ' faded' : '') + '"><div class="spread"><b>' + label + '</b><button type="button" class="btn quiet settest" data-act="test-' + id + '">' + testLabel + '</button></div>' +
+    '<div class="setlevel"><span>Quieter</span><input type="range" data-level="' + id + '" min="' + min + '" max="' + max + '" step="1" value="' + value + '" aria-label="' + label + ' volume"><span>Louder</span></div>' + (note ? '<p class="small muted setnote">' + note + '</p>' : '') + '</div>';
 }
 function settingsHtml() {
   var t = TextMode.on();
@@ -866,7 +866,7 @@ function settingsHtml() {
     '<div class="setrow"><b>How Cady speaks</b><div class="tmseg" role="group" aria-label="How Cady speaks">' +
       '<button type="button" data-act="textmode" data-v="0" aria-pressed="' + !t + '"' + (t ? '' : ' class="on"') + '>🔊 Talks</button>' +
       '<button type="button" data-act="textmode" data-v="1" aria-pressed="' + t + '"' + (t ? ' class="on"' : '') + '>📖 Text only</button></div></div>' +
-    levelRow('voice', 'Cady’s voice', -12, 9, Sound.voiceDb(), 'Test') +
+    levelRow('voice', 'Cady’s voice', -12, 9, Sound.voiceDb(), 'Test', t ? 'Only when you tap Cady.' : '') + // faded in Text only mode, but still works
     levelRow('kb', 'Keyboard', 0, 20, Sound.boostDb(), 'Test') +
     '<div class="setrow"><b>Songs</b><p class="small muted" style="margin: 0">Songs play from Spotify. Use your phone’s volume buttons to set their level.</p></div></section>';
   h += '<section class="setcard"><div class="eyebrow">Your progress</div><div class="setrow">' + (state.askReset
@@ -890,7 +890,8 @@ document.addEventListener('input', function (e) {
    visitor sees nothing: there's nothing new to them yet. localStorage homekey.seenVersion. */
 var WHATS_NEW = [
   { v: '2026-12-27b', date: 'Dec 27', notes: [
-    'Notes like this one now look like a yellow sticky note, so they stand apart from the lessons.'
+    'Notes like this one now look like a yellow sticky note, so they stand apart from the lessons.',
+    'In Settings, Cady’s voice level steps back when she’s set to Text only.'
   ] },
   { v: '2026-12-27a', date: 'Dec 27', notes: [
     'New: Settings, behind the gear on the Path. Choose how Cady speaks, and how loud her voice and the keyboard are.'
