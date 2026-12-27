@@ -108,6 +108,8 @@ var Sound = (function () {
             tone(b.bass, t, beatDur * 1.1, 0.2);
             b.notes.forEach(function (n, k) { tone(n, t + k * 0.01, beatDur * 1.15, 0.2); });
           }
+          // An optional tune on top (1b Play): [{ n: midi, at: beats into this beat, d: length in beats }].
+          if (b.mel) { b.mel.forEach(function (m) { tone(m.n, t + m.at * beatDur, m.d * beatDur, 0.2, 0.01); }); }
         });
       } catch (e) {}
     }
@@ -850,7 +852,7 @@ function light(notes, caption) {
 }
 
 /* Which build is running: shown at the bottom of the path; keep it equal to the ?v= in index.html. */
-var APP_VERSION = '2026-12-27n';
+var APP_VERSION = '2026-12-27o';
 /* Settings (Dec 27, 2026): reached from the gear on the Path. Sound (how Cady speaks, her voice level, the keyboard
    level; Spotify can't be controlled from outside its player, so a note points to the phone's volume buttons),
    progress (reset) and the app (share, updates, version). Replaces the temporary ?vol=1 slider. */
@@ -889,8 +891,8 @@ document.addEventListener('input', function (e) {
    Someone who skipped updates sees every entry newer than the last one they closed (up to 5 lines). A brand-new
    visitor sees nothing: there's nothing new to them yet. localStorage homekey.seenVersion. */
 var WHATS_NEW = [
-  { v: '2026-12-27n', date: 'Dec 27', notes: [
-    'Lesson 1b, Play: follow the bouncing ball, play C minor on each big stone, and land home.'
+  { v: '2026-12-27o', date: 'Dec 27', notes: [
+    'Lesson 1b, Play: a new game! Cady plays a tune, and you make home happy or sad with one note.'
   ] },
   { v: '2026-12-27m', date: 'Dec 27', notes: [
     'Hear the chords: Continue now waits until they’ve finished playing.'
@@ -1339,6 +1341,7 @@ function playKey(key) {
   if (!(typeof Intro !== 'undefined' && Intro.keepsVoice())) { hushVoice(); }
   Sound.note(n);
   if (typeof Intro !== 'undefined') { Intro.onKey(n); }
+  if (state.view === 'lesson') { L.onKey(n, key); }
 }
 view.addEventListener('pointerdown', function (e) {
   if (e.button > 0) { return; }

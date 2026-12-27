@@ -336,6 +336,21 @@ h1.lh { font-size: 28px; line-height: 1.2; }
 .lstone { fill: #2C3A52; transition: fill 0.2s; }
 .lstone.first { fill: #3D4E6B; }
 .lstone.first.big { fill: #8A9CBC; }
+/* 1b Play, "you color home" (Dec 27, 2026): round tabs, Cady's keys, sun/moon keys, tap feedback */
+.ltabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 2px; }
+.ltabs button { font: 700 12px 'DM Sans', sans-serif; padding: 6px 11px; border-radius: 999px; border: 1.5px solid #2C3A52; background: none; color: #7D8BA3; cursor: pointer; }
+.ltabs button.on { border-color: #6AD1C7; color: #6AD1C7; }
+.ltabs button.done { background: #6AD1C7; border-color: #6AD1C7; color: var(--bg); }
+.lsign { font-size: 20px; fill: #AEB8C8; font-weight: 700; }
+.ltags { position: relative; height: 24px; margin-top: 2px; }
+.ltags span { position: absolute; transform: translateX(-50%); font: 700 12px 'DM Sans', sans-serif; color: var(--bg); background: #6AD1C7; border-radius: 8px; padding: 2px 7px; }
+.kb.lmood .wk.lit { background: #DDF3F0; box-shadow: inset 0 0 0 3px #6AD1C7; }
+.kb.lmood .wk.lshow span { visibility: visible; line-height: 1.25; text-align: center; }
+.bkl { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; font-size: 12px; pointer-events: none; }
+.kb.lmood .wk.hit, .kb.lmood .bk.hit { background: #6AD1C7; }
+.kb.lmood .wk.miss, .kb.lmood .bk.miss { background: var(--warn); }
+.lmscore { margin: 6px 0 0; text-align: center; font-weight: 700; color: #6AD1C7; }
+.lmlink { display: block; margin: 6px auto 2px; background: none; border: 0; color: #AEB8C8; text-decoration: underline; font: 500 15px 'DM Sans', sans-serif; cursor: pointer; padding: 6px; }
 .lstone.on { fill: var(--accent); }
 .lhouse { font-family: Outfit, sans-serif; font-weight: 700; font-size: 20px; fill: #1A1300; }
 /* With the ball, Cady shrinks once she's said her piece, so the Play screen fits one phone screen */
@@ -509,8 +524,8 @@ h1.lh { font-size: 28px; line-height: 1.2; }
   </button>
   <main id="view" class="stack" style="gap: 20px"></main>
 </div>
-<script src="app.js?v=2026-12-27n"></script>
-<script src="lesson.js?v=2026-12-27n"></script>
-<script src="intro.js?v=2026-12-27n"></script>
+<script src="app.js?v=2026-12-27o"></script>
+<script src="lesson.js?v=2026-12-27o"></script>
+<script src="intro.js?v=2026-12-27o"></script>
 </body>
 </html>
