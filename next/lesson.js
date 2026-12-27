@@ -52,26 +52,28 @@ CONTENT.chapters['1a'].earV2 = {
     play: 'Play the chord',
     note: 'One chord per round, ten rounds. Take your time!' // shown in round 1 until her line is recorded (short, so the round fits a phone)
   };
-  // Play (Dec 27, 2026): "you color home". Cady plays a tune and holds C and G; you add the middle note on the big
-  // stone of each bar: E when the tune is happy, E flat when it's sad. Round 1 shows sun/moon signs on the stones,
-  // round 2 is by ear, and a bonus round leaves you the whole chord. Her line isn't recorded yet: the file is missing
-  // on purpose, so the phone's own voice reads it for now; drop the mp3 into next/ later, no code change needed.
+  // Play (Dec 27, 2026; one mood per round since Dec 27 testing): "you color home". Cady plays a tune and holds
+  // C and G; you add the middle note on the big stone of each bar: E when the tune is happy, E flat when it's sad.
+  // Bar 1 is for listening; you join from bar 2. Rounds 1-2 give a hint (happy, then sad), rounds 3-6 are by ear
+  // (two happy, two sad, shuffled), then an optional bonus with the whole chord. Her line isn't recorded yet: the
+  // file is missing on purpose, so the phone's own voice reads it for now; drop the mp3 into next/ later.
   b.play2 = { title: 'Your turn to play', tips: [], endHere: false, beatDur: 0.75, ball: true, bigStones: true,
     mood: {
-      rounds: [
-        { tab: 'With hints', hints: true, seq: 'HHSSHS', start: 'Start round 1' },
-        { tab: 'By ear', shuffle: true, start: 'Now by ear' },
-        { tab: 'Bonus: whole chord', shuffle: true, whole: true, start: 'Start the bonus' }
-      ],
-      // One bar of the tune per mood, in two shapes that alternate; arrays are two eighth notes.
-      tune: { H: [[72, 76, 79, 76], [[79, 77], 76, [74, 76], 72]], S: [[72, 75, 79, 75], [[79, 77], 75, [74, 75], 72]] }
+      rounds: 6,
+      // Three short tunes (placeholders until Troy writes his own), four bars each, on C D E F G only. Written happy;
+      // the sad version swaps E for E flat. Arrays are two eighth notes.
+      tunes: [
+        [[72, 76, 79, 76], [[79, 77], 76, [74, 76], 72], [72, 76, 79, 76], [[77, 76], 74, [76, 74], 72]],
+        [[79, [77, 76], 77, 79], [76, [74, 72], 76, 79], [79, [77, 76], [74, 76], 77], [76, 74, [76, 74], 72]],
+        [[76, 76, [77, 79], 76], [74, 74, [76, 77], 74], [76, [79, 77], 76, 74], [72, [74, 76], 74, 72]]
+      ]
     },
     voice: 'voice-1b-play-v2.mp3',
-    intro: 'Your turn! I\'ll play a tune, and hold C and G for you. You add the middle note: E when the tune sounds happy, E flat when it sounds sad. Play it on the big stone of each bar. In round one, signs on the stones tell you which. In round two, you choose by ear!',
-    reminder: 'I hold <b class="iaccent">C</b> and <b class="iaccent">G</b>. You add the middle note: <b class="iaccent">E</b> if it\u2019s happy, <b class="iaccent">E\u266D</b> if it\u2019s sad.',
-    reminderShort: 'I hold <b class="iaccent">C</b> and <b class="iaccent">G</b>. You add the middle note: <b class="iaccent">E</b> if it\u2019s happy, <b class="iaccent">E\u266D</b> if it\u2019s sad.',
-    reminderWhole: 'Now play all three: <b class="iaccent">C</b>, the middle note, and <b class="iaccent">G</b>. I just play the tune.' };
-  b.play2.beats = moodBeats(b.play2, 'HHSSHS', false);
+    intro: 'Your turn! I\'ll play a tune, and hold C and G for you. Listen to the first bar, then add the middle note: E if the tune sounds happy, E flat if it sounds sad. The first two rounds give you a hint. After that, it\'s all by ear!',
+    reminder: 'I hold <b class="iaccent">C</b> and <b class="iaccent">G</b>. Listen first, then add <b class="iaccent">E</b> if it\u2019s happy, <b class="iaccent">E\u266D</b> if it\u2019s sad.',
+    reminderShort: 'I hold <b class="iaccent">C</b> and <b class="iaccent">G</b>. Listen first, then add <b class="iaccent">E</b> if it\u2019s happy, <b class="iaccent">E\u266D</b> if it\u2019s sad.',
+    reminderWhole: 'Bonus: play all three, <b class="iaccent">C</b>, the middle note, and <b class="iaccent">G</b>. I just play the tune.' };
+  b.play2.beats = moodBeats(b.play2, 'H', false, 0); // sets the road's length: 4 bars of 4 beats
   // Songs: at least three per lesson (Natalie, Nov 26, 2026). All three songs use the new song design (no groove).
   b.songs.push({ title: 'Get Up, Stand Up', artist: 'Bob Marley & The Wailers', kind: 'Minor home',
     url: 'https://open.spotify.com/track/2Mw8xQJpIDAgrktDXEqxCs', spotifyId: '2Mw8xQJpIDAgrktDXEqxCs',
@@ -116,13 +118,13 @@ CONTENT.chapters['1a'].play2 = {
   reminderShort: 'Make up a tune, follow the ball, and land on <b class="iaccent">C</b>!' // with the ball: Cady shrinks once she's done, to fit one screen
 };
 
-// 1b Play: the groove for one round. seq is six bars, H (happy) or S (sad); Cady holds C and G unless whole.
-function moodBeats(p, seq, whole) {
-  var out = [];
-  seq.split('').forEach(function (m, bar) {
-    p.mood.tune[m][bar % 2].forEach(function (x) {
-      var mel = Array.isArray(x) ? [{ n: x[0], at: 0, d: 0.5 }, { n: x[1], at: 0.5, d: 0.5 }] : [{ n: x, at: 0, d: 0.95 }];
-      out.push({ notes: whole ? [] : [60, 67], bass: 48, caption: '', mel: mel, mood: m });
+// 1b Play: the groove for one round: tune number t, in one mood (H happy, S sad); Cady holds C and G unless whole.
+function moodBeats(p, mood, whole, t) {
+  var out = [], sad = function (n) { return mood === 'S' && n % 12 === 4 ? n - 1 : n; }; // E becomes E flat
+  p.mood.tunes[t % p.mood.tunes.length].forEach(function (bar) {
+    bar.forEach(function (x) {
+      var mel = Array.isArray(x) ? [{ n: sad(x[0]), at: 0, d: 0.5 }, { n: sad(x[1]), at: 0.5, d: 0.5 }] : [{ n: sad(x), at: 0, d: 0.95 }];
+      out.push({ notes: whole ? [] : [60, 67], bass: 48, caption: '', mel: mel });
     });
   });
   var last = out[out.length - 1];
@@ -207,8 +209,8 @@ var L = (function () {
     if (id === 'play' && ch().play2.mood) { // 1b: a round counts once its groove has played (or was stopped)
       var m = moodSt(), tapped = Object.keys(m.taps).length;
       m.done[m.r] = true; m.score = tapped ? Object.keys(m.taps).filter(function (k) { return m.taps[k]; }).length : null;
-      s.playGroove = s.playGroove || m.r > 0; ch().play.ready();
-      if (s.ball !== 'landed') { light(ch().play2.mood.rounds[m.r].whole ? [] : [60, 67], ''); }
+      s.playGroove = s.playGroove || m.done[ch().play2.mood.rounds - 1]; // after the last round (no play.ready(): it would light C minor)
+      if (s.ball !== 'landed') { light(moodWhole() ? [] : [60, 67], ''); }
       return;
     }
     if (id === 'play') { s.playGroove = true; ch().play.ready(); if (s.ball === 'landed') { landLight(); } else { light(ch().play2.lit || C_MAJOR.notes, ch().play2.caption); } }
@@ -571,7 +573,7 @@ var L = (function () {
   }
   // Where the ball lands: C in 1a, the C minor chord in 1b (play2.land).
   function landOf() {
-    if (ch().play2.mood) { var mm = moodSt(), mid = moodMid(mm.seq[5]); return { notes: ch().play2.mood.rounds[mm.r].whole ? [60, mid, 67] : [60, 67], caption: '', house: 'C' }; }
+    if (ch().play2.mood) { var mid = moodMid(moodSt().moods[moodSt().r]); return { notes: moodWhole() ? [60, mid, 67] : [60, 67], caption: '', house: 'C' }; }
     return ch().play2.land || { notes: [60], caption: 'Land on C: home!', house: 'C', now: 'Now: C!', idle: 'Follow the ball: one hop per beat' };
   }
   function landLight() { var l = landOf(); light(l.notes, l.caption); }
@@ -625,91 +627,99 @@ var L = (function () {
   }
   function startBall() { s.ball = 'running'; s.landedAt = 0; if (!ballRaf) { ballRaf = requestAnimationFrame(ballFrame); } }
 
-  // 1b Play rounds (play2.mood): which round is open, its bars, and what you tapped on the screen keys.
+  // 1b Play rounds (play2.mood): rounds 0-5, then 6 = the bonus. moods: one per round, H or S.
   function moodSt() {
-    var p = ch().play2;
-    if (!s.mood) { s.mood = { r: 0, done: [], seq: p.mood.rounds[0].seq, taps: {}, score: null }; }
+    if (!s.mood) {
+      var ear = ['H', 'H', 'S', 'S'];
+      for (var i = ear.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = ear[i]; ear[i] = ear[j]; ear[j] = t; }
+      s.mood = { r: 0, done: [], moods: ['H', 'S'].concat(ear, [Math.random() < 0.5 ? 'H' : 'S']), taps: {}, score: null };
+    }
     return s.mood;
   }
-  function shuffledSeq() {
-    for (;;) {
-      var a = ['H', 'H', 'H', 'S', 'S', 'S'];
-      for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
-      var q = a.join('');
-      if (q !== 'HHHSSS' && q !== 'SSSHHH') { return q; } // the mood should switch more than once
-    }
-  }
+  function moodHint() { return moodSt().r < 2; }
+  function moodWhole() { return moodSt().r === ch().play2.mood.rounds; }
+  function moodCur() { return moodSt().moods[moodSt().r]; }
   function moodRound(r) {
-    var m = moodSt(), R = ch().play2.mood.rounds[r];
+    var m = moodSt();
     if (s.groove === 'play') { stopAll(); }
-    m.r = r; m.seq = R.shuffle ? shuffledSeq() : R.seq; m.taps = {}; m.score = null; s.ball = 'idle';
-    state.lit = R.whole ? [] : [60, 67]; state.caption = '';
+    m.r = r; m.taps = {}; m.score = null; s.ball = 'idle';
+    state.lit = moodWhole() ? [] : [60, 67]; state.caption = '';
+  }
+  function moodStart() {
+    var m = moodSt(); m.taps = {}; m.score = null;
+    startGroove('play', moodBeats(ch().play2, moodCur(), moodWhole(), m.r), ch().play2.beatDur, 'groove'); startBall(); refresh();
   }
   function moodMid(m) { return m === 'H' ? 64 : 63; }
-  // A screen key tapped while the groove plays: counts for the bar the ball is in (a little early is fine).
+  // A screen key tapped while the groove plays: counts for the bar the ball is in (a little early is fine); bar 1 is for listening.
   function onKey(n, key) {
     if (!s || cur() !== 'play' || !ch().play2.mood || s.groove !== 'play' || s.ball !== 'running') { return; }
     if (n !== 63 && n !== 64) { return; }
     var m = moodSt(), e = (Sound.now() - Sound.startedAt()) / ch().play2.beatDur, bar = Math.floor((e + 0.5) / BALL.BAR);
-    if (bar < 0 || bar > 5) { return; }
-    var ok = n === moodMid(m.seq[bar]);
+    if (bar < 1 || bar > 3) { return; }
+    var ok = n === moodMid(moodCur());
     m.taps[bar] = ok;
     key.classList.remove('hit', 'miss'); void key.offsetWidth; key.classList.add(ok ? 'hit' : 'miss');
     setTimeout(function () { key.classList.remove('hit', 'miss'); }, 450);
   }
+  function moodSign(mood) { return mood === 'H' ? '\u2600\uFE0F' : '\uD83C\uDF19'; }
   function moodSignsHtml(xs) {
-    var m = moodSt(), R = ch().play2.mood.rounds[m.r], show = R.hints || m.done[m.r] && s.groove !== 'play', h = '';
-    for (var bar = 0; bar < 6; bar++) {
-      var mood = m.seq[bar];
-      h += '<text class="lsign" x="' + (xs[bar * BALL.BAR]) + '" y="' + (BALL.GROUND + 32) + '" text-anchor="middle">' + (show ? (mood === 'H' ? '\u2600\uFE0F' : '\uD83C\uDF19') : '?') + '</text>';
+    var m = moodSt(), show = moodHint() || m.done[m.r] && s.groove !== 'play', h = '';
+    for (var bar = 0; bar < 4; bar++) {
+      h += '<text class="lsign" x="' + (xs[bar * BALL.BAR]) + '" y="' + (BALL.GROUND + 32) + '" text-anchor="middle">' + (bar === 0 ? '\uD83D\uDC42' : show ? moodSign(moodCur()) : '?') + '</text>';
     }
     return h;
   }
+  function moodWhat(mood) { return mood === 'H' ? 'happy: play E' : 'sad: play E\u266D'; }
   function moodText(n, at) {
-    var m = moodSt(), R = ch().play2.mood.rounds[m.r];
+    var m = moodSt(), mood = moodCur();
     if (s.ball === 'landed') { return { t: 'Home!', go: true }; }
-    if (s.ball !== 'running') { return { t: R.hints ? 'Follow the signs: \u2600\uFE0F play E, \uD83C\uDF19 play E\u266D' : 'Listen to the tune: happy or sad?', go: false }; }
-    var bar = Math.min(Math.floor(at.i / BALL.BAR), 5), mood = m.seq[bar];
-    return { t: 'Bar ' + (bar + 1) + ' of 6 \u00B7 ' + (R.hints ? (mood === 'H' ? 'happy: E' : 'sad: E\u266D') : 'happy or sad?'), go: !!R.hints };
+    if (s.ball !== 'running') {
+      if (m.done[m.r] && !moodHint()) { return { t: 'It was ' + moodWhat(mood).replace(': play', ':'), go: true }; }
+      return { t: moodHint() ? 'This tune is ' + moodWhat(mood) : 'Listen first, then play: happy or sad?', go: false };
+    }
+    var bar = Math.min(Math.floor(at.i / BALL.BAR), 3);
+    if (bar === 0) { return { t: '\uD83D\uDC42 Listen\u2026', go: false }; }
+    return { t: 'Bar ' + (bar + 1) + ' of 4 \u00B7 ' + (moodHint() ? moodWhat(mood) : 'happy or sad?'), go: true };
   }
   function moodHtml(p) {
-    var m = moodSt(), rounds = p.mood.rounds, R = rounds[m.r], playing = s.groove === 'play';
-    if (!playing && s.ball === 'idle' && !state.lit.length && !R.whole) { state.lit = [60, 67]; }
-    var kb = keyboardHtml().replace('<div class="kb">', '<div class="kb lmood' + (R.whole ? ' lwhole' : '') + '">');
-    [60, 64, 67].forEach(function (nt) { kb = kb.replace('class="wk', 'class="wk').replace(new RegExp('class="wk( lit)?" data-note="' + nt + '"'), function (x, l) { return 'class="wk lshow' + (l || '') + '" data-note="' + nt + '"'; }); });
+    var m = moodSt(), N = p.mood.rounds, playing = s.groove === 'play', whole = moodWhole();
+    if (!playing && s.ball !== 'running' && s.ball !== 'landed' && !state.lit.length && !whole) { state.lit = [60, 67]; }
+    var kb = keyboardHtml().replace('<div class="kb">', '<div class="kb lmood' + (whole ? ' lwhole' : '') + '">');
+    [60, 64, 67].forEach(function (nt) { kb = kb.replace(new RegExp('class="wk( lit)?" data-note="' + nt + '"'), function (x, l) { return 'class="wk lshow' + (l || '') + '" data-note="' + nt + '"'; }); });
     kb = kb.replace(/(data-note="64"[^>]*><span>)E(<\/span>)/, '$1\u2600\uFE0F<br>E$2');
     kb = kb.replace(/(class="bk[^"]*" data-note="63"[^>]*>)(<\/button>)/, '$1<span class="bkl">\uD83C\uDF19</span>$2');
-    if (s.ball === 'landed') { var lm = moodMid(m.seq[5]); kb = kb.replace('data-note="' + lm + '"', 'data-note="' + lm + '" data-land="1"'); }
-    var tags = R.whole ? '' : '<div class="ltags" aria-hidden="true"><span style="left:5%">Cady</span><span style="left:45%">Cady</span></div>';
+    if (s.ball === 'landed') { var lm = moodMid(moodCur()); kb = kb.replace('data-note="' + lm + '"', 'data-note="' + lm + '" data-land="1"'); }
+    var tags = whole ? '' : '<div class="ltags" aria-hidden="true"><span style="left:5%">Cady</span><span style="left:45%">Cady</span></div>';
     var h = '<div class="lplay">' + roadHtml() + tags + kb + '</div>';
-    if (m.done[m.r] && !playing && m.score !== null) { h += '<p class="lmscore">You matched ' + m.score + ' of 6 bars' + (R.hints ? '' : ' by ear') + '!</p>'; }
+    var done = m.done[m.r] && !playing, last = m.r === N - 1;
+    h += '<p class="lmscore">' + (done && m.score !== null ? 'You matched ' + m.score + ' of 3 bars!' : '') + '</p>'; // fixed slot, so nothing jumps
     if (playing) { h += '<button type="button" class="btn ready lgroove" data-act="l-groove" data-i="play">' + ICON.stop + 'Stop</button>'; }
-    else if (!m.done[m.r]) { h += '<button type="button" class="btn ' + (s.playGroove ? 'ready' : 'primary') + ' lgroove" data-act="l-groove" data-i="play">' + ICON.play + esc(R.start) + '</button>'; }
-    else if (m.r === 0) { h += '<button type="button" class="btn primary lgroove" data-act="l-mround" data-r="1" data-go="1">' + ICON.play + esc(rounds[1].start) + '</button>'; }
-    else {
-      if (m.r === 1) { h += '<button type="button" class="lmlink" data-act="l-mround" data-r="2">Bonus: try the whole chord</button>'; }
-      h += '<button type="button" class="btn ready lgroove" data-act="l-groove" data-i="play">' + ICON.again + 'Play this round again</button>';
-    }
+    else if (!done) { h += '<button type="button" class="btn ' + (s.playGroove ? 'ready' : 'primary') + ' lgroove" data-act="l-groove" data-i="play">' + ICON.play + (whole ? 'Start the bonus' : 'Start round ' + (m.r + 1)) + '</button>'; }
+    else if (m.r < N - 1) { h += '<button type="button" class="btn ' + (s.playGroove ? 'ready' : 'primary') + ' lgroove" data-act="l-mround" data-r="' + (m.r + 1) + '" data-go="1">' + ICON.play + 'Next round</button>'; }
+    else { h += '<button type="button" class="btn ready lgroove" data-act="l-groove" data-i="play">' + ICON.again + 'Play this round again</button>'; }
+    // A quiet way to repeat a round, or to try the bonus once the six rounds are done.
+    if (done && m.r < N - 1) { h += '<button type="button" class="lmlink" data-act="l-groove" data-i="play">Play this round again</button>'; }
+    else if (done && last) { h += '<button type="button" class="lmlink" data-act="l-mround" data-r="' + N + '">Bonus: try the whole chord</button>'; }
     return h;
   }
-  function moodTabs(p) {
-    var m = moodSt();
-    return '<div class="ltabs" role="group" aria-label="Rounds">' + p.mood.rounds.map(function (R, i) {
-      return '<button type="button" class="' + (i === m.r ? 'on' : m.done[i] ? 'done' : '') + '" data-act="l-mround" data-r="' + i + '"' + (i === m.r ? ' aria-current="step"' : '') + '>' + (i < 2 ? (i + 1) + ' ' : '') + esc(R.tab) + '</button>';
-    }).join('') + '</div>';
+  function moodProgress(p) {
+    var m = moodSt(), N = p.mood.rounds;
+    var h = '<div class="lmprog"><span>' + (moodWhole() ? 'Bonus round' : 'Round ' + (m.r + 1) + ' of ' + N + (moodHint() ? ' \u00B7 with a hint' : ' \u00B7 by ear')) + '</span><span class="ldots" aria-hidden="true">';
+    for (var k = 0; k < N; k++) { h += '<span class="' + (m.done[k] ? 'ok' : k === m.r ? 'now' : '') + '"></span>'; }
+    return h + '</span></div>';
   }
   function hasPiano() { try { return localStorage.getItem('homekey.hasPiano') === 'yes'; } catch (e) { return false; } }
   function play2Html() {
     var p = ch().play2, v = s.voice, done = !!s.heard.play || !!s.read.play;
     var st = v === 'speaking' ? 'speaking' : v === 'loading' ? 'loading' : done ? 'heard' : 'idle';
     var h = stepLabel('play') + '<h1 class="lh">' + esc(p.title) + '</h1>';
-    if (p.mood && done) { h += moodTabs(p); }
+    if (p.mood && done) { h += moodProgress(p); }
     // While she talks, her full line; once she's done, a short reminder (the tips) takes its place.
     var compact = p.ball && st === 'heard'; // with the ball, Cady shrinks once she's said her piece
     var big = cadyBig(done);
     h += '<div class="irow lsongrow' + (compact ? ' lcompact' : '') + cadyCls('play', big) + '"><button type="button" class="lnote ismall" data-act="l-speak" data-state="' + st + '" aria-label="' + (st === 'speaking' || st === 'loading' ? 'Stop Cady' : 'Hear Cady again') + '">' +
       '<svg aria-hidden="true" viewBox="80 20 140 140">' + CADY + '</svg></button>' +
-      '<p class="lp lsubline' + (done || !TextMode.on() ? ' short' : '') + '" aria-live="polite">' + (p.mood && done && p.mood.rounds[moodSt().r].whole ? p.reminderWhole : compact ? p.reminderShort : done ? p.reminder : '') + '</p></div>';
+      '<p class="lp lsubline' + (done || !TextMode.on() ? ' short' : '') + '" aria-live="polite">' + (p.mood && done && moodWhole() ? p.reminderWhole : compact ? p.reminderShort : done ? p.reminder : '') + '</p></div>';
     if (!done) {
       return h + (big ? '' : '<div class="grow"></div>') + bottomHtml('I played it', false);
     }
@@ -826,12 +836,13 @@ var L = (function () {
       var gi = el.getAttribute('data-i'), gid = gi === 'play' ? 'play' : 'song' + gi;
       if (s.groove === gid) { stopAll(); if (gid !== 'play') { light([], ''); } refresh(); return; }
       if (s.spotOpen !== null) { Spotify.forget(); s.spotOpen = null; render(); }
-      if (gid === 'play') { var mm = c.play2.mood ? moodSt() : null; if (mm) { mm.taps = {}; mm.score = null; } startGroove('play', mm ? moodBeats(c.play2, mm.seq, c.play2.mood.rounds[mm.r].whole) : c.play2.beats, c.play2.beatDur, 'groove'); if (c.play2.ball) { startBall(); refresh(); } }
+      if (gid === 'play' && c.play2.mood) { moodStart(); return; }
+      if (gid === 'play') { startGroove('play', c.play2.beats, c.play2.beatDur, 'groove'); if (c.play2.ball) { startBall(); refresh(); } }
       else { var sg = c.songs[Number(gi)]; startGroove(gid, sg.beats, sg.beatDur, sg.style || 'groove'); }
     }
     else if (act === 'l-mround') { // switch round (tabs, "Now by ear", the bonus link); data-go starts it right away
       moodRound(Number(el.getAttribute('data-r')));
-      if (el.getAttribute('data-go')) { startGroove('play', moodBeats(c.play2, moodSt().seq, c.play2.mood.rounds[moodSt().r].whole), c.play2.beatDur, 'groove'); startBall(); }
+      if (el.getAttribute('data-go')) { moodStart(); }
       refresh();
     }
     else if (act === 'l-spot') {
