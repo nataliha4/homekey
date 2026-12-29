@@ -281,7 +281,8 @@ var L = (function () {
     var name = cur();
     Progress.reach(s.id, stepOf(name));
     state.lit = []; state.caption = '';
-    if (name === 'demo') { var dv = ch().demoV2; state.lit = dv ? dv.lit : C_MAJOR.notes; state.caption = dv ? dv.caption : 'Home: C major (C, E, G)'; }
+    // Plain keys until the chord has played (Dec 28, 2026): lit keys looked like the main button; they light up with the sound.
+    if (name === 'demo') { var dv = ch().demoV2; state.lit = !s.demoPlayed ? [] : dv ? dv.lit : C_MAJOR.notes; state.caption = !s.demoPlayed ? '' : dv ? dv.caption : 'Home: C major (C, E, G)'; }
     if (name === 'ear') { setupEar(); }
     if (name === 'play' && !ch().play2.voice) { state.lit = ch().play2.lit || C_MAJOR.notes; state.caption = ch().play2.caption; }
     render();
