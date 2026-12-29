@@ -48,9 +48,8 @@ CONTENT.chapters['1a'].earV2 = {
   b.earV2 = {
     prompt: 'Is this home happy, or sad?',
     intro: 'Now test your ear! You\'ll hear one chord. Does home feel happy, or sad? Tap your answer. There are ten rounds, so take your time.',
-    voice: null, // 'voice-1b-ear-v2.mp3' once recorded
+    voice: 'voice-1b-ear-v2.mp3', // missing on purpose until Natalie records it: the phone's own voice reads it (Dec 29, 2026)
     play: 'Play the chord',
-    note: 'One chord per round, ten rounds. Take your time!' // shown in round 1 until her line is recorded (short, so the round fits a phone)
   };
   // Play (Dec 27, 2026; one mood per round since Dec 27 testing): "you color home". Cady plays a tune and holds
   // C and G; you add the middle note on the big stone of each bar: E when the tune is happy, E flat when it's sad.

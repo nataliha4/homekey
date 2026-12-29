@@ -290,6 +290,8 @@ h1.lh { font-size: 28px; line-height: 1.2; }
 .learslot { min-height: 186px; display: flex; flex-direction: column; justify-content: center; }
 .lround.listen svg { width: 46px; height: 34px; }
 .lroundlbl { font-weight: 700; color: var(--muted); }
+/* Replay, once heard (Dec 29, 2026, option C): a soft circle, no yellow outline, so the answer cards are the main action */
+.lround:not(.primary):not(.listen) { border-color: transparent; background: #1B2639; color: #AEB8C8; }
 .lroundlbl.on { color: var(--accent); }
 .lcard { background: var(--surface); border: 1.5px solid var(--line); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
 .lsong { display: flex; gap: 14px; align-items: center; }
@@ -525,8 +527,8 @@ h1.lh { font-size: 28px; line-height: 1.2; }
   </button>
   <main id="view" class="stack" style="gap: 20px"></main>
 </div>
-<script src="app.js?v=2026-12-28b"></script>
-<script src="lesson.js?v=2026-12-28b"></script>
-<script src="intro.js?v=2026-12-28b"></script>
+<script src="app.js?v=2026-12-29a"></script>
+<script src="lesson.js?v=2026-12-29a"></script>
+<script src="intro.js?v=2026-12-29a"></script>
 </body>
 </html>
