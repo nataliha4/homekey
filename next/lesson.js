@@ -292,11 +292,20 @@ var L = (function () {
     // The new Songs screen is reached by tapping Continue, so Cady may start by herself (not when coming back).
     if ((v2Song(name) || (name === 'ear' && ch().earV2) || (name === 'play' && ch().play2.voice) || (name === 'recap' && ch().recap2)) && !back && !s.heard[name] && !s.read[name] && voiceFor(name)) { speak(); }
   }
+  // Continue on a song screen waits until the song has had about 8 seconds (Dec 28, 2026: it lit up the moment Play
+  // was tapped). A plain timeout, not in timers, so starting the song (which stops other sounds) doesn't cancel it.
+  var SONG_WAIT = 8;
+  function songOk(i) {
+    var sg = s.songs['song' + i], me = s;
+    if (sg.ok || sg.wait) { return; }
+    sg.wait = true;
+    setTimeout(function () { sg.ok = true; sg.wait = false; if (s === me && songIndex(cur()) === i) { refresh(); } }, SONG_WAIT * 1000);
+  }
   function canContinue(name) {
     var si = songIndex(name);
     if (name === 'idea') { return !voiceFor('idea') || !!s.heard.idea || !!s.read.idea; }
     if (name === 'demo') { return !!s.demoDone; }
-    if (si >= 0) { var sg = s.songs['song' + si] || {}; if (v2Song(name)) { return !!sg.real || !ch().songs[si].url; } return !!sg.real || (!!sg.groove && !ch().songs[si].url); }
+    if (si >= 0) { var sg = s.songs['song' + si] || {}; if (v2Song(name)) { return !!sg.ok || !ch().songs[si].url; } return !!sg.ok || (!!sg.groove && !ch().songs[si].url); }
     if (name === 'play') { return s.playGroove; }
     return true;
   }
@@ -849,14 +858,14 @@ var L = (function () {
     else if (act === 'l-spot') {
       var pi = Number(el.getAttribute('data-i')), sp = c.songs[pi];
       stopAll();
-      s.songs['song' + pi] = s.songs['song' + pi] || {}; s.songs['song' + pi].real = true; s.spotOpen = pi;
+      s.songs['song' + pi] = s.songs['song' + pi] || {}; s.songs['song' + pi].real = true; s.spotOpen = pi; songOk(pi);
       refresh();
       var box = document.getElementById('spot-' + pi);
       Spotify.open(box, sp.spotifyId, function () {
         box.innerHTML = '<a class="spotify" href="' + sp.url + '" target="_blank" rel="noopener">Open the real song on Spotify ↗</a>';
       }, sp.startAt);
     }
-    else if (act === 'l-link') { var li = Number(el.getAttribute('data-i')); stopAll(); s.songs['song' + li] = s.songs['song' + li] || {}; s.songs['song' + li].real = true; setTimeout(refresh, 300); return 'follow'; }
+    else if (act === 'l-link') { var li = Number(el.getAttribute('data-i')); stopAll(); s.songs['song' + li] = s.songs['song' + li] || {}; s.songs['song' + li].real = true; songOk(li); setTimeout(refresh, 300); return 'follow'; }
     else if (act === 'l-ask') { if (!s.picked) { ask(); } else { c.choose.play(s.q); } }
     else if (act === 'l-pick') {
       if (s.picked) { return; }
