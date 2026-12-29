@@ -107,8 +107,8 @@ CONTENT.chapters['1a'].play2 = {
   text: 'Time to make your own little tune! Here\'s how: start the groove, and play along! Any melody or sequence of notes, one note at a time, in any order and rhythm you like.',
   tips: ['Skip the black keys.', 'When the groove stops, end on <b>C</b>. Notice how it feels like landing home.'],
   caption: 'The groove plays C major: C, E, G',
-  // About 18 seconds, enough time for a little tune; the last chord rings out (hold, in seconds).
-  beats: repeat(C_MAJOR, 23).concat([{ notes: C_MAJOR.notes, bass: C_MAJOR.bass, caption: C_MAJOR.caption, hold: 2.6 }]), beatDur: 0.75,
+  // About 16 seconds, enough time for a little tune; the home chord lands on beat 1 of the last bar and rings out (hold, in seconds).
+  beats: repeat(C_MAJOR, 20).concat([{ notes: C_MAJOR.notes, bass: C_MAJOR.bass, caption: C_MAJOR.caption, hold: 3.2 }]), beatDur: 0.75, // lands home on beat 1 of bar 6 and rings for the whole bar (Dec 29, 2026)
   ball: true, // the bouncing ball over the keys (Dec 25, 2026)
   // New design (Nov 25, 2026): Cady sets up the exercise, then a short reminder replaces her line on screen.
   voice: 'voice-1a-play-v2.mp3',
@@ -126,8 +126,9 @@ function moodBeats(p, mood, whole, t) {
       out.push({ notes: whole ? [] : [60, 67], bass: 48, caption: '', mel: mel });
     });
   });
+  out = out.slice(0, out.length - 3); // land home on beat 1 of the last bar (Dec 29, 2026), not its last beat
   var last = out[out.length - 1];
-  last.hold = 2.6; last.mel = [{ n: 72, at: 0, d: 3.4 }]; // the tune lands on C and rings out
+  last.hold = 3.2; last.mel = [{ n: 72, at: 0, d: 4 }]; // the tune lands on C and rings for the whole bar
   return out;
 }
 
@@ -561,7 +562,9 @@ var L = (function () {
   function ballXs(n) {
     var out = [];
     for (var i = 0; i < n; i++) { out.push(BALL.X0 + i * BALL.GAP + Math.floor(i / BALL.BAR) * BALL.BAR_GAP + (i === n - 1 ? 10 : 0)); }
-    return out;
+    // Stretch the road so the house always sits at the right edge (it lands on a bar's first beat since Dec 29, 2026).
+    var k = (567 - BALL.X0) / (out[n - 1] - BALL.X0);
+    return out.map(function (x) { return BALL.X0 + (x - BALL.X0) * k; });
   }
   // Where the groove is: beat index i and how far into it (f), from the audio clock.
   function ballAt(n) {
@@ -588,19 +591,19 @@ var L = (function () {
   function landLight() { var l = landOf(); light(l.notes, l.caption); }
   function ballText(n, at) {
     if (ch().play2.mood) { return moodText(n, at); }
-    var lastBar = n - BALL.BAR;
+    var lastBar = n - 1 - BALL.BAR; // the bar before the house (home lands on the next bar's first beat)
     if (s.ball === 'landed') { return { t: at.e > n + 1 ? 'Home!' : landOf().now, go: true }; }
     if (s.ball !== 'running') { return { t: landOf().idle, go: false }; }
-    if (at.i >= lastBar) { return { t: 'Get ready: ' + (n - 1 - at.i), go: true }; } // 3, 2, 1
+    if (at.i >= lastBar) { return { t: 'Get ready: ' + (n - 1 - at.i), go: true }; } // 4, 3, 2, 1
     if (at.i >= lastBar - 1) { return { t: 'Last bar coming up', go: true }; }
     return { t: 'Bar ' + (Math.floor(at.i / BALL.BAR) + 1) + ' of ' + Math.ceil(n / BALL.BAR), go: false };
   }
   function roadHtml() {
     var n = ch().play2.beats.length, at = ballAt(n), g = ballGeom(n, at.i, at.f), xs = g.xs, G = BALL.GROUND, hx = xs[n - 1];
-    var lit = s.ball === 'landed' || (s.ball === 'running' && at.i >= n - BALL.BAR - 1), h = '';
+    var lit = s.ball === 'landed' || (s.ball === 'running' && at.i >= n - BALL.BAR - 2), h = '';
     for (var i = 0; i < n - 1; i++) {
       var big = ch().play2.bigStones && i % BALL.BAR === 0; // 1b: a bigger stone where you play the chord
-      h += '<rect class="lstone' + (i >= n - BALL.BAR && lit ? ' on' : '') + (i % BALL.BAR === 0 ? ' first' : '') + (big ? ' big' : '') + '" data-i="' + i + '" x="' + (xs[i] - (big ? 10 : 8)) + '" y="' + (G - (big ? 2 : 0)) + '" width="' + (big ? 20 : 16) + '" height="' + (big ? 13 : 9) + '" rx="' + (big ? 6 : 4.5) + '"></rect>';
+      h += '<rect class="lstone' + (i >= n - 1 - BALL.BAR && lit ? ' on' : '') + (i % BALL.BAR === 0 ? ' first' : '') + (big ? ' big' : '') + '" data-i="' + i + '" x="' + (xs[i] - (big ? 10 : 8)) + '" y="' + (G - (big ? 2 : 0)) + '" width="' + (big ? 20 : 16) + '" height="' + (big ? 13 : 9) + '" rx="' + (big ? 6 : 4.5) + '"></rect>';
     }
     h += '<rect x="' + (hx - 17) + '" y="' + (G - 22) + '" width="34" height="31" rx="3" fill="#F4F1EA"></rect>' +
       '<path d="M' + (hx - 24) + ' ' + (G - 20) + ' L' + hx + ' ' + (G - 42) + ' L' + (hx + 24) + ' ' + (G - 20) + ' Z" fill="#6AD1C7"></path>' +
@@ -626,7 +629,7 @@ var L = (function () {
       ball.setAttribute('transform', 'translate(' + g.x + ' ' + bottom + ') scale(' + (2 - g.sq) + ' ' + g.sq + ') translate(' + (-g.x) + ' ' + (-bottom) + ')');
       var sh = document.getElementById('lball-shadow');
       if (sh) { sh.setAttribute('cx', g.x); sh.setAttribute('rx', Math.max(3, 9 - g.h / 7)); sh.setAttribute('opacity', at.i >= n - 1 ? 0 : 0.35); }
-      var lastBar = n - BALL.BAR, lit = s.ball === 'landed' || at.i >= lastBar - 1;
+      var lastBar = n - 1 - BALL.BAR, lit = s.ball === 'landed' || at.i >= lastBar - 1;
       document.querySelectorAll('.lstone').forEach(function (r) { r.classList.toggle('on', lit && Number(r.getAttribute('data-i')) >= lastBar); });
       var st = document.getElementById('lball-status'), txt = ballText(n, ballAt(n));
       if (st && st.textContent !== txt.t) { st.textContent = txt.t; st.classList.toggle('go', txt.go); }
@@ -661,7 +664,7 @@ var L = (function () {
   function moodMid(m) { return m === 'H' ? 64 : 63; }
   // A screen key tapped while the groove plays: counts for the bar the ball is in (a little early is fine); bar 1 is for listening.
   function onKey(n, key) {
-    if (!s || cur() !== 'play' || !ch().play2.mood || s.groove !== 'play' || s.ball !== 'running') { return; }
+    if (!s || cur() !== 'play' || !ch().play2.mood || s.groove !== 'play' || (s.ball !== 'running' && s.ball !== 'landed')) { return; }
     if (n !== 63 && n !== 64) { return; }
     var m = moodSt(), e = (Sound.now() - Sound.startedAt()) / ch().play2.beatDur, bar = Math.floor((e + 0.5) / BALL.BAR);
     if (bar < 1 || bar > 3) { return; }

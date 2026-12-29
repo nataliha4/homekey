@@ -852,7 +852,7 @@ function light(notes, caption) {
 }
 
 /* Which build is running: shown at the bottom of the path; keep it equal to the ?v= in index.html. */
-var APP_VERSION = '2026-12-29a';
+var APP_VERSION = '2026-12-29b';
 /* Settings (Dec 27, 2026): reached from the gear on the Path. Sound (how Cady speaks, her voice level, the keyboard
    level; Spotify can't be controlled from outside its player, so a note points to the phone's volume buttons),
    progress (reset) and the app (share, updates, version). Replaces the temporary ?vol=1 slider. */
@@ -891,6 +891,7 @@ document.addEventListener('input', function (e) {
    Someone who skipped updates sees every entry newer than the last one they closed (up to 5 lines). A brand-new
    visitor sees nothing: there's nothing new to them yet. localStorage homekey.seenVersion. */
 var WHATS_NEW = [
+  { v: '2026-12-29b', date: 'Dec 29', notes: ['Play: the ball now lands home at the start of the last bar, and home rings out for the whole bar.'] },
   { v: '2026-12-29a', date: 'Dec 29', notes: ['Lesson 1b, Ear training: Cady explains the game before round 1.', 'Ear training: the replay button is quieter, so your answer stands out.'] },
   { v: '2026-12-28b', date: 'Dec 28', notes: ['Songs: Continue now waits a few seconds after you start a song, so you get to hear it first.'] },
   { v: '2026-12-28a', date: 'Dec 28', notes: ['Hear the chords: the keys now light up when the chord plays, not before.'] },
