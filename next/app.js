@@ -162,6 +162,7 @@ var Voice = (function () {
   }
   // Ask for the voice list early, so the first tap doesn't have to wait for it.
   try { if (synth) { synth.getVoices(); if (synth.addEventListener) { synth.addEventListener('voiceschanged', function () { synth.getVoices(); }); } } } catch (e) {}
+  var speechAt = 0, speechChar = -1;
   return {
     supported: !!synth,
     speak: function (text, onStart, onDone) {
@@ -172,7 +173,9 @@ var Voice = (function () {
         var u = new SpeechSynthesisUtterance(text);
         var v = pickVoice(); if (v) { u.voice = v; }
         u.lang = 'en-US'; u.rate = 1; u.pitch = 1.1;
-        u.onstart = function () { if (mine === token) { onStart(); } };
+        speechAt = 0; speechChar = -1;
+        u.onstart = function () { if (mine === token) { speechAt = Date.now(); onStart(); } };
+        u.onboundary = function (e) { if (mine === token && typeof e.charIndex === 'number') { speechChar = e.charIndex; } };
         u.onend = u.onerror = function () { if (mine === token) { current = null; onDone(); } };
         current = u;
         synth.speak(u);
@@ -198,6 +201,12 @@ var Voice = (function () {
     },
     // Seconds into the recorded clip now playing, or -1 when none is (e.g. the built-in voice took over).
     clipTime: function () { try { return clip && !clip.paused ? clip.currentTime : -1; } catch (e) { return -1; } },
+    // How far the built-in voice has got, in characters of its text: from its word events where the phone sends
+    // them, else estimated from the time spoken (about 14 characters a second). -1 when it isn't speaking.
+    speechPos: function () {
+      if (!current || !speechAt) { return -1; }
+      return Math.max(speechChar, (Date.now() - speechAt) / 1000 * 14);
+    },
     stop: function () {
       token += 1; current = null;
       try { if (clip) { clip.onerror = null; clip.pause(); clip = null; } } catch (e) {}
@@ -852,7 +861,7 @@ function light(notes, caption) {
 }
 
 /* Which build is running: shown at the bottom of the path; keep it equal to the ?v= in index.html. */
-var APP_VERSION = '2026-12-29b';
+var APP_VERSION = '2026-12-30a';
 /* Settings (Dec 27, 2026): reached from the gear on the Path. Sound (how Cady speaks, her voice level, the keyboard
    level; Spotify can't be controlled from outside its player, so a note points to the phone's volume buttons),
    progress (reset) and the app (share, updates, version). Replaces the temporary ?vol=1 slider. */
@@ -891,6 +900,7 @@ document.addEventListener('input', function (e) {
    Someone who skipped updates sees every entry newer than the last one they closed (up to 5 lines). A brand-new
    visitor sees nothing: there's nothing new to them yet. localStorage homekey.seenVersion. */
 var WHATS_NEW = [
+  { v: '2026-12-30a', date: 'Dec 30', notes: ['Lesson 1b: a new Recap, with Cady reading what to remember.'] },
   { v: '2026-12-29b', date: 'Dec 29', notes: ['Play: the ball now lands home at the start of the last bar, and home rings out for the whole bar.'] },
   { v: '2026-12-29a', date: 'Dec 29', notes: ['Lesson 1b, Ear training: Cady explains the game before round 1.', 'Ear training: the replay button is quieter, so your answer stands out.'] },
   { v: '2026-12-28b', date: 'Dec 28', notes: ['Songs: Continue now waits a few seconds after you start a song, so you get to hear it first.'] },

@@ -87,7 +87,15 @@ CONTENT.chapters['1a'].earV2 = {
       intro: 'Next up: Get Up, Stand Up, by Bob Marley! The home here is sad, but listen to that beat. Sad doesn\'t have to mean slow!' },
     { headline: 'One last song', voice: 'voice-1b-song3-v2.mp3',
       intro: 'And the last one: Humankind, by Dhafer Youssef, a musician from Tunisia. Listen closely: the home stays sad the whole time.' }];
-  b.recap = ['Home can be major or minor.', 'Major sounds happy. Minor sounds sad.', 'Only one note differs between them: the middle one.'];
+  b.recap = ['Home can feel happy or sad.', 'Happy is major. Sad is minor.', 'One note makes the difference: the middle one steps down.'];
+  // Recap in the new design (Dec 29, 2026), like 1a's. Her line is missing on purpose until Natalie records it:
+  // the phone's own voice reads it, and the points light up by where each one starts in her words (cueAt).
+  // Once recorded, measure cues (seconds) and cuesEnd like 1a's.
+  b.recap2 = {
+    voice: 'voice-1b-recap-v2.mp3', line: 'Well done! Here\'s what to remember.',
+    intro: 'Well done! Here\'s what to remember. Home can feel happy, or sad. A happy home is major, and a sad home is minor. And just one note makes the difference: the middle note steps down, from E to E flat.',
+    cueAt: ['Home can feel', 'A happy home', 'And just one note']
+  };
 })();
 
 // Recap (new design, Nov 26, 2026): Cady cheers and reads the points; each lights up while she says it.
@@ -773,7 +781,12 @@ var L = (function () {
     cueTicker = setInterval(function () {
       if (!s || cur() !== 'recap') { clearInterval(cueTicker); return; }
       var t = s.voice === 'speaking' ? Voice.clipTime() : -1, k = -1;
-      if (t >= 0 && t < r.cuesEnd) { r.cues.forEach(function (c0, j) { if (t >= c0) { k = j; } }); }
+      if (t >= 0 && r.cues) { if (t < r.cuesEnd) { r.cues.forEach(function (c0, j) { if (t >= c0) { k = j; } }); } }
+      else if (s.voice === 'speaking' && r.cueAt) {
+        // No measured cues yet (the phone's voice, or a new recording): follow where each point starts in her words.
+        var pos = t >= 0 ? t * 14 : Voice.speechPos();
+        r.cueAt.forEach(function (w, j) { var at = r.intro.indexOf(w); if (at >= 0 && pos >= at) { k = j; } });
+      }
       if (k !== lit) { lit = k; document.querySelectorAll('.lrpoint').forEach(function (el, j) { el.classList.toggle('on', j === k); }); }
     }, 100);
   }
