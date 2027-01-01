@@ -17,7 +17,7 @@ var Intro = (function () {
       shown: 'Every lesson teaches one small idea, in five short steps.',
       // When each step's phrase starts in voice-intro-3-how.mp3, in seconds ("I explain it", "you hear it in real songs", ...).
       // Measured from the pauses in this recording: measure again if the line is re-recorded.
-      cues: [4.6, 5.75, 7.7, 8.95, 10.75], cuesEnd: 12.4 },
+      cues: [6.5, 7.75, 9.8, 11.0, 12.85], cuesEnd: 14.6 }, // re-measured Jan 1, 2027 (new ElevenLabs take)
     { id: 'piano', title: 'Do you have a piano nearby?', voice: 'voice-intro-4-piano.mp3',
       words: 'Do you have a real piano nearby? A digital one counts too!',
       after: { voice: 'voice-intro-4-piano-ok.mp3', words: 'No problem either way. You can always play on the keys in the app.' } },

@@ -48,14 +48,14 @@ CONTENT.chapters['1a'].earV2 = {
   b.earV2 = {
     prompt: 'Is this home happy, or sad?',
     intro: 'Now test your ear! You\'ll hear one chord. Does home feel happy, or sad? Tap your answer. There are ten rounds, so take your time.',
-    voice: 'voice-1b-ear-v2.mp3', // missing on purpose until Natalie records it: the phone's own voice reads it (Dec 29, 2026)
+    voice: 'voice-1b-ear-v2.mp3', // recorded Jan 1, 2027 (ElevenLabs)
     play: 'Play the chord',
   };
   // Play (Dec 27, 2026; one mood per round since Dec 27 testing): "you color home". Cady plays a tune and holds
   // C and G; you add the middle note on the big stone of each bar: E when the tune is happy, E flat when it's sad.
   // Bar 1 is for listening; you join from bar 2. Rounds 1-2 give a hint (happy, then sad), rounds 3-6 are by ear
-  // (two happy, two sad, shuffled), then an optional bonus with the whole chord. Her line isn't recorded yet: the
-  // file is missing on purpose, so the phone's own voice reads it for now; drop the mp3 into next/ later.
+  // (two happy, two sad, shuffled), then an optional bonus with the whole chord. Her line was recorded Jan 1, 2027
+  // (ElevenLabs, next/voice-1b-play-v2.mp3).
   b.play2 = { title: 'Your turn to play', tips: [], endHere: false, beatDur: 0.75, ball: true, bigStones: true,
     mood: {
       rounds: 6,
@@ -88,13 +88,13 @@ CONTENT.chapters['1a'].earV2 = {
     { headline: 'One last song', voice: 'voice-1b-song3-v2.mp3',
       intro: 'And the last one: Humankind, by Dhafer Youssef, a musician from Tunisia. Listen closely: the home stays sad the whole time.' }];
   b.recap = ['Home can feel happy or sad.', 'Happy is major. Sad is minor.', 'One note makes the difference: the middle one steps down.'];
-  // Recap in the new design (Dec 29, 2026), like 1a's. Her line is missing on purpose until Natalie records it:
-  // the phone's own voice reads it, and the points light up by where each one starts in her words (cueAt).
-  // Once recorded, measure cues (seconds) and cuesEnd like 1a's.
+  // Recap in the new design (Dec 29, 2026), like 1a's. Recorded Jan 1, 2027 (ElevenLabs): the points follow cues;
+  // cueAt is the fallback for the phone's own voice. Measure cues again if the line is re-recorded.
   b.recap2 = {
     voice: 'voice-1b-recap-v2.mp3', line: 'Well done! Here\'s what to remember.',
     intro: 'Well done! Here\'s what to remember. Home can feel happy, or sad. A happy home is major, and a sad home is minor. And just one note makes the difference: the middle note steps down, from E to E flat.',
-    cueAt: ['Home can feel', 'A happy home', 'And just one note']
+    cues: [3.0, 5.95, 10.2], cuesEnd: 16.5, // measured Jan 1, 2027 from the pauses in the recording
+    cueAt: ['Home can feel', 'A happy home', 'And just one note'] // used only if the phone's voice reads it
   };
 })();
 
